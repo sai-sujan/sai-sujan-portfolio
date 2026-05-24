@@ -1,0 +1,2127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Venkata Dora — Senior Python Developer · GenAI / RAG Backend</title>
+<meta name="description" content="9+ years building backend systems for AI. RAG, LangChain, FastAPI, AWS, Python." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+}}
+</script>
+
+<style>
+  :root{
+    --void:#020204;
+    --void-2:#06060a;
+    --amber:#FF8C42;
+    --amber-soft:#ffb37a;
+    --cyan:#00E5FF;
+    --ink:#f3efe8;
+    --ink-dim:#8a857d;
+    --ink-faint:#3a3833;
+    --serif:'Instrument Serif', 'Times New Roman', serif;
+    --sans:'Geist','Helvetica Neue', Helvetica, sans-serif;
+    --mono:'JetBrains Mono', ui-monospace, monospace;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html, body{
+    background:var(--void);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-weight:300;
+    -webkit-font-smoothing:antialiased;
+    line-height:1.5;
+    overflow-x:hidden;
+  }
+  body{ cursor:none; }
+  @media (pointer:coarse){ body{ cursor:auto; } #cursor, #cursor-ring{ display:none !important; } }
+
+  a{ color:inherit; text-decoration:none; }
+  ::selection{ background:var(--amber); color:#000; }
+
+  /* ───────────── grain overlay ───────────── */
+  .grain{
+    position:fixed; inset:-50%;
+    width:200%; height:200%;
+    pointer-events:none; z-index:90;
+    opacity:.07; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    animation: grainShift 8s steps(8) infinite;
+  }
+  @keyframes grainShift{
+    0%{ transform:translate(0,0); }
+    20%{ transform:translate(-5%,3%);}
+    40%{ transform:translate(4%,-3%);}
+    60%{ transform:translate(-2%,5%);}
+    80%{ transform:translate(3%,2%);}
+    100%{ transform:translate(0,0);}
+  }
+  .vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:91;
+    background:radial-gradient(ellipse at center, rgba(0,0,0,.08) 38%, rgba(0,0,0,.78) 100%);
+  }
+
+  /* ───────────── canvas ───────────── */
+  #scene{
+    position:fixed; inset:0;
+    width:100vw; height:100vh;
+    z-index:1;
+    transition: opacity .6s ease;
+  }
+
+  /* ───────────── custom cursor ───────────── */
+  #cursor, #cursor-ring{
+    position:fixed; top:0; left:0;
+    pointer-events:none; z-index:9999;
+    border-radius:50%;
+    mix-blend-mode:difference;
+    transform:translate(-50%,-50%);
+    will-change:transform, opacity;
+    transition: opacity .4s ease;
+  }
+  #cursor{
+    width:8px; height:8px;
+    background:var(--amber);
+  }
+  #cursor-ring{
+    width:36px; height:36px;
+    border:1px solid var(--amber);
+    transition:width .25s ease, height .25s ease, opacity .25s ease;
+  }
+  #cursor-ring.hover{ width:80px; height:80px; opacity:.6; }
+
+  /* ───────────── loader ───────────── */
+  #loader{
+    position:fixed; inset:0; z-index:10000;
+    background:var(--void);
+    display:flex; align-items:center; justify-content:center;
+    flex-direction:column; gap:24px;
+    transition:opacity .8s ease, visibility .8s;
+  }
+  #loader.hidden{ opacity:0; visibility:hidden; pointer-events:none; }
+  #loader svg{ width:120px; height:120px; overflow:visible; }
+  #loader svg path{
+    fill:none; stroke:var(--amber); stroke-width:2;
+    stroke-dasharray:600; stroke-dashoffset:600;
+    animation:draw 2.4s ease-out forwards;
+    filter: drop-shadow(0 0 6px rgba(255,140,66,.5));
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+  #loader .status{
+    font-family:var(--mono); font-size:11px; letter-spacing:.3em;
+    color:var(--ink-dim); text-transform:uppercase;
+  }
+  #loader .bar{
+    width:160px; height:1px; background:#1a1a20; overflow:hidden;
+  }
+  #loader .bar > span{
+    display:block; height:100%; width:0%; background:var(--amber);
+    animation: load 2.4s ease-out forwards;
+  }
+  @keyframes load{ to{ width:100%; } }
+
+  /* ───────────── nav ───────────── */
+  nav{
+    position:fixed; top:0; left:0; right:0;
+    padding:24px 40px;
+    display:flex; align-items:center; justify-content:space-between;
+    z-index:50;
+    font-family:var(--mono); font-size:11px; letter-spacing:.2em;
+    text-transform:uppercase;
+    mix-blend-mode:difference; color:#fff;
+  }
+  nav .brand{ font-family:var(--serif); font-style:italic; font-size:22px; letter-spacing:0; text-transform:none; color:#fff;}
+  nav ul{ display:flex; gap:32px; list-style:none; }
+  nav a{ color:#999; transition:color .3s; }
+  nav a:hover{ color:var(--amber); }
+  @media (max-width:680px){ nav ul{ display:none; } nav{ padding:20px; } }
+
+  /* ───────────── sections ───────────── */
+  main{ position:relative; z-index:5; }
+  section{
+    position:relative;
+    width:100%;
+    padding: 180px 8vw;
+  }
+  .hero{ min-height: 110vh; display:flex; flex-direction:column; justify-content:center; padding-top:160px;}
+  .about{ min-height: 180vh; }
+  .experience{ min-height: 320vh; }
+  .skills{ min-height: 200vh; }
+  .project{ min-height: 180vh; }
+  .contact{ min-height: 130vh; display:flex; align-items:center; justify-content:center; }
+
+  .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:.35em;
+    color:var(--amber); text-transform:uppercase;
+    display:flex; align-items:center; gap:14px;
+  }
+  .eyebrow::before{
+    content:""; display:inline-block; width:24px; height:1px; background:var(--amber);
+  }
+
+  /* ───────────── hero ───────────── */
+  .hero-grid{
+    display:grid; grid-template-columns: minmax(520px, 1fr) minmax(460px, .86fr);
+    gap:clamp(120px, 9vw, 190px); align-items:center;
+    max-width: 1560px; margin:0 auto;
+  }
+  @media (max-width:980px){ .hero-grid{ grid-template-columns:1fr; gap:48px; } }
+  .hero-role{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px 18px;
+    color:var(--amber);
+    text-transform:uppercase;
+  }
+  .hero-role::before{
+    content:"";
+    width:46px;
+    height:1px;
+    background:var(--amber);
+    box-shadow:0 0 16px rgba(255,140,66,.55);
+  }
+  .hero-role-main{
+    font-family:var(--sans);
+    font-size:clamp(20px, 2.1vw, 34px);
+    font-weight:600;
+    line-height:1;
+    letter-spacing:.08em;
+    color:var(--ink);
+    text-shadow:0 0 24px rgba(255,140,66,.22);
+  }
+  .hero-role-tags{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--mono);
+    font-size:clamp(11px, .9vw, 14px);
+    letter-spacing:.22em;
+    color:var(--amber);
+  }
+  .hero-role-tags span + span::before{
+    content:"·";
+    margin-right:10px;
+    color:rgba(255,140,66,.65);
+  }
+
+  h1.title{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size: clamp(78px, 9.6vw, 168px);
+    line-height:.82; letter-spacing:0;
+    color:var(--ink);
+    margin-top:32px;
+    max-width: 900px;
+    text-wrap: balance;
+  }
+  h1.title .accent{
+    color:var(--amber);
+    text-shadow:0 0 34px rgba(255,140,66,.22);
+  }
+  h1.title .word{ display:inline-block; }
+  h1.title .ch{ display:inline-block; transform: translateY(110%); }
+  .hero-name{
+    display:none;
+    margin-top:28px;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:clamp(34px, 4.2vw, 68px);
+    line-height:1;
+    color:var(--ink);
+  }
+  .hero-name .accent{ color:var(--amber); }
+
+  .subtitle{
+    font-family:var(--mono); font-size:13px; letter-spacing:.05em;
+    color:var(--ink-dim);
+    margin-top:26px; max-width:560px;
+    line-height:1.7;
+  }
+  @media (max-width:640px){
+    .hero-role{ gap:12px; }
+    .hero-role::before{ width:30px; }
+    .hero-role-main{ width:100%; font-size:22px; letter-spacing:.06em; }
+    .hero-role-tags{ font-size:11px; letter-spacing:.16em; }
+    h1.title{ font-size:clamp(66px, 18vw, 96px); }
+    .hero-name{ font-size:34px; }
+  }
+  .subtitle .blink{
+    display:inline-block; width:8px; height:14px; background:var(--amber);
+    vertical-align:-2px; margin-left:4px; animation: blink 1s steps(2) infinite;
+  }
+  @keyframes blink{ 50%{ opacity:0; } }
+
+  /* video card */
+  .video-card{
+    position:relative;
+    border-radius:14px;
+    overflow:hidden;
+    aspect-ratio: 16/9;
+    width:100%;
+    background:#0d0d12;
+    border:1px solid rgba(255,140,66,.18);
+    box-shadow:
+      0 0 0 1px rgba(255,140,66,.08),
+      0 0 60px rgba(255,140,66,.18),
+      0 30px 80px rgba(0,0,0,.6);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float{
+    0%,100%{ transform: translateY(0); }
+    50%{ transform: translateY(-14px); }
+  }
+  .video-card::before{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    border-radius:14px;
+    background:linear-gradient(135deg, rgba(255,140,66,.15), transparent 40%, transparent 60%, rgba(0,229,255,.1));
+    mix-blend-mode:screen;
+    z-index:2;
+  }
+  /* custom video chrome */
+  .video-card video{
+    width:100%; height:100%; object-fit:cover; display:block;
+    background:#000;
+  }
+  .video-card.no-video::after{
+    content:"YOUR INTRO · 0:10"; position:absolute; inset:0; z-index:1;
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-size:11px; letter-spacing:.4em;
+    color: var(--ink-dim);
+    background:
+      repeating-linear-gradient(45deg, rgba(255,140,66,.04) 0 10px, transparent 10px 20px),
+      #0d0d12;
+  }
+  .playbtn{
+    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:5;
+    width:78px; height:78px; border-radius:50%;
+    background: rgba(255,140,66,.95);
+    color:#000; border:none;
+    display:flex; align-items:center; justify-content:center;
+    cursor:none;
+    box-shadow: 0 0 0 8px rgba(255,140,66,.18), 0 0 40px rgba(255,140,66,.5);
+    transition: transform .3s ease, box-shadow .3s ease, opacity .3s ease;
+  }
+  .playbtn:hover{ transform: translate(-50%,-50%) scale(1.07); box-shadow: 0 0 0 12px rgba(255,140,66,.18), 0 0 60px rgba(255,140,66,.7); }
+  .playbtn svg{ width:24px; height:24px; margin-left:4px; }
+  .playbtn.hidden{ opacity:0; pointer-events:none; transform: translate(-50%,-50%) scale(.6); }
+  .vidchrome{
+    position:absolute; left:0; right:0; bottom:0; z-index:4;
+    padding:14px 14px 12px;
+    display:flex; align-items:center; gap:12px;
+    background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
+    opacity:0; transition: opacity .35s ease;
+    pointer-events:none;
+  }
+  .video-card.playing .vidchrome,
+  .video-card:hover .vidchrome{ opacity:1; pointer-events:auto; }
+  .vidchrome-play{
+    width:34px; height:34px; border-radius:50%;
+    background: var(--amber); color:#000; border:none;
+    display:flex; align-items:center; justify-content:center;
+    cursor:none; flex-shrink:0;
+    transition: transform .25s;
+  }
+  .vidchrome-play:hover{ transform: scale(1.08); }
+  .vidchrome-play svg{ width:12px; height:12px; }
+  .vidchrome-play .icn-pause, .video-card.playing .vidchrome-play .icn-play{ display:none; }
+  .video-card.playing .vidchrome-play .icn-pause{ display:block; }
+  .vidchrome-bar{
+    flex:1; height:2px; background: rgba(255,255,255,.18); position:relative; cursor:none;
+    border-radius:2px; overflow:hidden;
+  }
+  .vidchrome-bar > span{
+    position:absolute; left:0; top:0; bottom:0; width:0%;
+    background: var(--amber);
+    box-shadow: 0 0 8px var(--amber);
+  }
+  .vidchrome-time{
+    font-family:var(--mono); font-size:10px; letter-spacing:.15em;
+    color: var(--ink); white-space:nowrap;
+  }
+  .video-card .label{
+    position:absolute; top:16px; left:16px; z-index:3;
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--amber); text-transform:uppercase;
+    display:flex; align-items:center; gap:8px;
+  }
+  .video-card .label::before{
+    content:""; width:6px; height:6px; border-radius:50%;
+    background:var(--amber); box-shadow:0 0 10px var(--amber);
+    animation:blink 1.6s infinite;
+  }
+  .video-card .meta{
+    position:absolute; bottom:16px; left:16px; right:16px; z-index:3;
+    font-family:var(--mono); font-size:10px; letter-spacing:.2em;
+    color: rgba(243,239,232,.6); text-transform:uppercase;
+    display:flex; justify-content:space-between;
+  }
+
+  .scroll-cue{
+    position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
+    font-family:var(--mono); font-size:10px; letter-spacing:.35em;
+    color:var(--ink-dim); text-transform:uppercase;
+    display:flex; flex-direction:column; align-items:center; gap:14px;
+    z-index:10;
+    animation: pulse 2.4s ease-in-out infinite;
+    transition: opacity .6s ease;
+    pointer-events:none;
+  }
+  .scroll-cue.gone{ animation: none; opacity: 0; }
+  .scroll-cue .chev{
+    width:1px; height:42px; background:linear-gradient(to bottom, transparent, var(--amber));
+  }
+  @keyframes pulse{ 0%,100%{ opacity:.45; transform:translate(-50%,0); } 50%{ opacity:1; transform:translate(-50%,8px); } }
+
+  /* ───────────── about ───────────── */
+  .about-wrap{
+    max-width:1200px; margin:0 auto;
+    display:grid; grid-template-columns: 1fr 1fr; gap:80px;
+    align-items:center;
+  }
+  @media (max-width:980px){ .about-wrap{ grid-template-columns:1fr;} }
+  .about-text{
+    position:sticky; top:30vh;
+    max-width: 600px;
+  }
+  .about h2, .experience h2, .skills h2, .project h2, .contact h2{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size: clamp(40px, 6vw, 88px); line-height:1; letter-spacing:-.02em;
+    margin: 24px 0 36px;
+    max-width: 600px;
+    text-wrap: balance;
+  }
+  .about p, .project p{
+    font-size:18px; line-height:1.7; color:var(--ink); max-width:520px;
+    font-weight:300;
+  }
+  .about p + p{ margin-top:18px; color:var(--ink-dim); font-size:15px; }
+  .about .stats{
+    margin-top:48px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px;
+    max-width:480px;
+  }
+  .stat .num{
+    font-family:var(--serif); font-style:italic;
+    font-size:56px; color:var(--amber); line-height:1;
+  }
+  .stat .lbl{
+    font-family:var(--mono); font-size:10px; letter-spacing:.25em;
+    color:var(--ink-dim); text-transform:uppercase; margin-top:6px;
+  }
+  .about-right{ height: 80vh; }
+
+  /* ───────────── experience ───────────── */
+  .experience-wrap{ max-width: 1100px; margin: 0 auto; position:relative; }
+  .exp-head{ margin-bottom:120px; text-align:center; }
+  .timeline{
+    position:relative;
+    padding-left: 56px;
+  }
+  /* SINGLE centered spine */
+  .timeline::before{
+    content:"";
+    position:absolute;
+    left: 24px; top: 0; bottom: 0; width:1px;
+    background: linear-gradient(to bottom,
+      transparent 0%, rgba(255,140,66,.55) 6%, rgba(255,140,66,.55) 94%, transparent 100%);
+    box-shadow: 0 0 12px rgba(255,140,66,.35);
+  }
+  .role{
+    position:relative;
+    margin-bottom: 120px;
+  }
+  .role:last-child{ margin-bottom:0; }
+  .node{
+    position:absolute;
+    left: -39px; top: 30px;
+    width:16px; height:16px; border-radius:50%;
+    background: var(--void);
+    border:1px solid var(--amber);
+    box-shadow: 0 0 0 0 rgba(255,140,66,0);
+    transition: box-shadow .8s, background .8s;
+    z-index:2;
+  }
+  .node.lit{
+    background:var(--amber);
+    box-shadow: 0 0 30px rgba(255,140,66,.95), 0 0 70px rgba(255,140,66,.4);
+  }
+  .role-card{
+    padding:32px 36px;
+    background:rgba(10,10,16,.62);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border:1px solid rgba(255,140,66,.14);
+    border-radius:10px;
+    opacity:0;
+    transform: translateY(60px);
+    transition: transform .35s ease, border-color .25s ease;
+    will-change: transform;
+  }
+  .role-card:hover{ border-color: rgba(255,140,66,.32); }
+
+  .role-card .where{
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--amber); text-transform:uppercase;
+  }
+  .role-card h3{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size: 36px; line-height:1.05;
+    margin: 8px 0 4px;
+  }
+  .role-card .role-title{
+    font-family:var(--sans); font-weight:500;
+    font-size:14px; color:var(--ink);
+    margin-top:6px;
+  }
+  .role-card .when{
+    font-family:var(--mono); font-size:11px; color:var(--ink-dim);
+    margin-top:6px; margin-bottom:22px;
+    border-bottom:1px solid rgba(255,255,255,.06);
+    padding-bottom:18px;
+  }
+  .role-card ul{
+    list-style:none; margin: 0;
+    padding-left: 0;
+  }
+  .role-card li{
+    font-size:15px; line-height:1.6;
+    color:var(--ink);
+    margin-bottom:10px;
+    padding-left:20px;
+    position:relative;
+    text-indent: 0;
+  }
+  .role-card li::before{
+    content:"›";
+    position:absolute; left:0; top:0;
+    color:var(--amber);
+    font-family:var(--mono); font-weight:500;
+  }
+  .role-card li em{
+    font-style: normal; color:var(--amber); font-weight: 500;
+  }
+  .tech{
+    display:flex; flex-wrap:wrap; gap:6px;
+    margin-top:22px;
+  }
+  .tech span{
+    font-family:var(--mono); font-size:10px;
+    padding:5px 10px; border:1px solid rgba(255,140,66,.2);
+    border-radius:999px; color:var(--ink-dim);
+    transition: all .25s ease;
+  }
+  .tech span:hover{
+    color:var(--amber); border-color:var(--amber);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(255,140,66,.18);
+  }
+
+  @media (max-width:780px){
+    .experience-wrap{ padding: 0 6vw; }
+    .timeline{ padding-left: 36px; }
+    .timeline::before{ left: 8px; }
+    .node{ left:-31px; }
+    .role-card{ padding: 24px 22px; }
+  }
+
+  /* ───────────── skills ───────────── */
+  .skills-wrap{ max-width:1300px; margin: 0 auto; display:grid; grid-template-columns: 1fr 1fr; gap:60px; align-items:start; }
+  @media (max-width:980px){ .skills-wrap{ grid-template-columns:1fr; } }
+  .skills-side{ position:sticky; top:18vh; }
+  .skills-side h2{ text-align:left; }
+  .skills-side p{ font-size:16px; color:var(--ink-dim); max-width:420px; }
+  .skills-legend{ margin-top:36px; display:flex; flex-direction:column; gap:10px; font-family:var(--mono); font-size:11px; }
+  .skills-legend .row{ display:flex; align-items:center; gap:12px; color:var(--ink-dim); }
+  .skills-legend .dot{ width:10px; height:10px; border-radius:50%; }
+  .skills-canvas{
+    aspect-ratio:1/1; min-height:520px;
+    position:sticky; top:12vh;
+  }
+  .skills-canvas .hint{
+    position:absolute; bottom:0; left:0;
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--ink-dim); text-transform:uppercase;
+  }
+
+  /* ───────────── project ───────────── */
+  .project-wrap{ max-width:1200px; margin:0 auto; }
+  .project-intro{ text-align:center; max-width:720px; margin: 0 auto 80px; }
+  .project-intro p{ margin: 24px auto 0; color:var(--ink-dim); font-size:16px; }
+  .pipeline-vis{
+    height: 380px; margin: 60px 0;
+    position:relative;
+  }
+  .pcards{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:24px;
+    margin-top:60px;
+  }
+  @media (max-width:880px){ .pcards{ grid-template-columns:repeat(2,1fr);} }
+  .pcard{
+    padding:28px;
+    background:rgba(10,10,16,.55);
+    backdrop-filter:blur(10px);
+    border:1px solid rgba(255,140,66,.12);
+    border-radius:8px;
+    transition: all .35s ease;
+  }
+  .pcard:hover{ border-color: rgba(255,140,66,.32); transform: translateY(-6px); box-shadow: 0 24px 60px rgba(0,0,0,.5);}
+  .pcard .ix{
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--amber); text-transform:uppercase;
+  }
+  .pcard h4{
+    font-family:var(--serif); font-style:italic; font-weight:400;
+    font-size:26px; margin:10px 0 14px;
+  }
+  .pcard p{ font-size:13px; color:var(--ink-dim); line-height:1.6; }
+
+  /* ───────────── contact ───────────── */
+  .contact-wrap{ text-align:center; max-width:900px; }
+  .contact h2{
+    font-size: clamp(56px, 10vw, 156px);
+    line-height:.95; margin-bottom: 60px;
+  }
+  .contact h2 .cyan{ color:var(--cyan); }
+  .contact .email{
+    font-family:var(--mono); font-size: clamp(14px, 1.6vw, 18px);
+    color:var(--amber); letter-spacing:.05em;
+    border-bottom:1px solid rgba(255,140,66,.3);
+    padding-bottom:6px; transition:all .3s;
+    display:inline-block;
+  }
+  .contact .email:hover{ color:#fff; border-color:#fff; text-shadow:0 0 20px var(--amber); }
+  .contact .phone{
+    font-family:var(--mono); font-size:13px; color:var(--ink-dim);
+    margin-top:18px;
+  }
+  .social{
+    display:flex; gap:16px; justify-content:center; margin-top:48px;
+  }
+  .social a{
+    font-family:var(--mono); font-size:11px; letter-spacing:.3em;
+    text-transform:uppercase;
+    padding:14px 28px;
+    border:1px solid rgba(255,140,66,.25);
+    border-radius:999px;
+    transition: all .35s;
+    color:var(--ink);
+  }
+  .social a:hover{
+    background: var(--amber); color:#000;
+    box-shadow: 0 0 40px rgba(255,140,66,.5);
+    transform: translateY(-3px);
+  }
+  footer{
+    position:relative; z-index:5;
+    padding: 60px 8vw 40px;
+    text-align:center;
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--ink-faint); text-transform:uppercase;
+  }
+
+  /* reveal helpers */
+  .reveal{ opacity:0; transform: translateY(40px); transition: opacity .9s ease, transform .9s ease; }
+  .reveal.in{ opacity:1; transform:none; }
+
+  /* ===== HERO TECH TICKER ===== */
+  .tech-ticker{
+    margin-top: 28px;
+    position: relative;
+    overflow: hidden;
+    max-width: 600px;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+  .tech-ticker .track{
+    display: flex; gap: 10px; width: max-content;
+    animation: tickerSlide 55s linear infinite;
+  }
+  .tech-ticker .pill{
+    font-family: var(--mono); font-size: 12px; letter-spacing:.04em;
+    color: var(--amber);
+    padding: 6px 14px;
+    border:1px solid rgba(255,140,66,.35);
+    border-radius: 999px;
+    white-space: nowrap;
+    background: rgba(255,140,66,.03);
+  }
+  @keyframes tickerSlide{
+    from{ transform: translateX(0); }
+    to{ transform: translateX(-50%); }
+  }
+
+  /* ===== UPGRADED EXPERIENCE TECH PILLS ===== */
+  .role-card .tech span{
+    font-family:var(--mono); font-size:12px; letter-spacing:.02em;
+    padding:7px 13px; border:1px solid rgba(255,140,66,.22);
+    border-radius:999px; color:var(--ink);
+    transition: all .25s ease;
+    background: rgba(255,140,66,.02);
+  }
+  .role-card .tech span:hover{
+    color:var(--amber); border-color:var(--amber);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 6px 22px rgba(255,140,66,.22);
+    background: rgba(255,140,66,.06);
+  }
+
+  /* ===== PIPELINE (PROJECT SVG) ===== */
+  .pipeline-card{
+    background: var(--void-2);
+    border:1px solid rgba(255,140,66,.14);
+    border-radius:12px;
+    padding: 36px 28px 28px;
+    margin: 0 0 64px;
+    position:relative;
+  }
+  .pipeline-card .stack-callout{
+    margin-bottom: 22px;
+    display:flex; flex-direction:column; gap:10px;
+  }
+  .pipeline-card .stack-callout .lbl{
+    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
+    color:var(--amber); text-transform:uppercase;
+  }
+  .pipeline-card .stack-callout .pills{
+    display:flex; flex-wrap:wrap; gap:6px;
+  }
+  .pipeline-card .stack-callout .pills span{
+    font-family:var(--mono); font-size:11px;
+    padding: 5px 11px; border:1px solid rgba(255,140,66,.18);
+    border-radius:999px; color:var(--ink); background: rgba(255,140,66,.02);
+  }
+  .pipeline svg{ width:100%; height: 240px; display:block; }
+
+  /* ===== STACK SECTION ===== */
+  .stack{ min-height: 100vh; padding: 150px 8vw 130px; position:relative; }
+  .stack::before{
+    content:""; position:absolute; inset:0;
+    background: rgba(2,2,4,.94); opacity:1; z-index:-1;
+  }
+  .stack-wrap{ max-width:1160px; margin:0 auto; position:relative; }
+  .stack-head{ text-align:center; margin-bottom:66px; max-width:760px; margin-left:auto; margin-right:auto; }
+  .stack-head h2{
+    margin:0 auto 16px !important;
+    max-width:760px !important;
+    font-family:var(--sans) !important;
+    font-style:normal !important;
+    font-size:clamp(28px, 3vw, 42px) !important;
+    line-height:1.15 !important;
+    letter-spacing:0 !important;
+    font-weight:600 !important;
+  }
+  .stack-head p{ color: var(--ink-dim); font-size:14px; font-family:var(--mono); letter-spacing:.12em; }
+  .stack-grid{
+    display:grid;
+    grid-template-columns:repeat(2, minmax(0, 1fr));
+    gap:18px;
+  }
+  .stack-card{
+    min-height:144px;
+    padding:24px 26px 22px;
+    border:1px solid rgba(255,140,66,.14);
+    border-radius:8px;
+    background:rgba(4,4,8,.68);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.015), 0 20px 70px rgba(0,0,0,.22);
+    transition:border-color .25s ease, transform .25s ease, background .25s ease;
+  }
+  .stack-card:hover{
+    transform:translateY(-2px);
+    border-color:color-mix(in srgb, var(--cat-color, var(--amber)) 44%, rgba(255,140,66,.14));
+    background:rgba(7,7,12,.78);
+  }
+  .stack-card h3{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:0 0 14px;
+    font-family:var(--serif);
+    font-style:italic;
+    font-size:24px;
+    font-weight:400;
+    line-height:1.1;
+    color:var(--ink);
+    letter-spacing:0;
+  }
+  .stack-card h3::before{
+    content:"";
+    width:8px;
+    height:8px;
+    border-radius:50%;
+    background:var(--cat-color, var(--amber));
+    box-shadow:0 0 14px var(--cat-color, var(--amber));
+    flex:0 0 auto;
+  }
+  .stack-list{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px 0;
+    color:rgba(243,239,232,.78);
+    font-family:var(--mono);
+    font-size:12px;
+    line-height:1.65;
+    letter-spacing:.015em;
+  }
+  .stack-list span{
+    display:inline;
+    overflow-wrap:anywhere;
+  }
+  .stack-list span::after{
+    content:"·";
+    margin:0 8px;
+    color:rgba(255,140,66,.34);
+  }
+  .stack-list span:last-child::after{ content:""; margin:0; }
+  .stack-list .hot{
+    color:var(--cat-color, var(--amber));
+  }
+  @media (max-width:700px){
+    .stack{ padding: 120px 6vw 100px; }
+    .stack-grid{ grid-template-columns:1fr; gap:18px; }
+    .stack-head{ margin-bottom:42px; }
+    .stack-card{ padding:22px 20px; min-height:auto; }
+    .stack-card h3{ font-size:22px; }
+    .stack-list{ font-size:11px; }
+  }
+
+  /* ===== CONTACT TECH FOOTER ===== */
+  .contact-footer{
+    margin-top: 56px;
+    font-family:var(--mono); font-size:12px; line-height:1.7;
+    color: var(--ink-dim); letter-spacing:.04em;
+    max-width: 880px; margin-left:auto; margin-right:auto;
+    text-align:center;
+  }
+  .contact-footer span{ color: var(--amber); }
+
+  /* reduced motion */
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .video-card{ animation:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ───────────── loader ───────────── -->
+<div id="loader" aria-hidden="true">
+  <svg viewBox="0 0 120 120">
+    <!-- V -->
+    <path d="M 14 22 L 36 92 L 58 22"/>
+    <!-- D -->
+    <path d="M 66 22 L 66 92 L 86 92 Q 108 92 108 57 Q 108 22 86 22 L 66 22 Z"/>
+  </svg>
+  <div class="bar"><span></span></div>
+  <div class="status">Compiling scene · loading shaders</div>
+</div>
+
+<!-- ───────────── cursor ───────────── -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- ───────────── grain + vignette ───────────── -->
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<!-- ───────────── three.js canvas ───────────── -->
+<canvas id="scene"></canvas>
+
+<!-- ───────────── nav ───────────── -->
+<nav>
+  <a class="brand" href="#top">Venkata Dora</a>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Work</a></li>
+    <li><a href="#stack">Stack</a></li>
+    <li><a href="#project">Signature</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+
+  <!-- ═══ SECTION 1 · HERO ═══ -->
+  <section class="hero" id="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-role">
+          <span class="hero-role-main">Senior Python Developer</span>
+          <span class="hero-role-tags"><span>GenAI</span><span>RAG</span><span>Cloud Backends</span></span>
+        </div>
+        <h1 class="title">
+          <span class="word">Hi, I'm</span><br/>
+          <span class="word accent">Venkata.</span>
+        </h1>
+        <p class="subtitle">
+          I build backend systems for AI.<br/>
+          9+ years of Python · RAG orchestration · cloud-scale ingestion.<br/>
+          Currently architecting <em>AskResearchGPT</em> at Morgan Stanley<span class="blink"></span>
+        </p>
+        <div class="tech-ticker" aria-hidden="true">
+          <div class="track" id="tickerTrack"></div>
+        </div>
+      </div>
+
+      <div class="video-card" id="videoCard" data-magnetic>
+        <span class="label">Intro · 0:10</span>
+        <button class="playbtn" id="playBtn" aria-label="Play intro video">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l16 8-16 8V4z"/></svg>
+        </button>
+        <div class="vidchrome">
+          <button class="vidchrome-play" id="vidchromePlay" aria-label="Toggle play">
+            <svg class="icn-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l16 8-16 8V4z"/></svg>
+            <svg class="icn-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h5v16H6zM13 4h5v16h-5z"/></svg>
+          </button>
+          <div class="vidchrome-bar" id="vidchromeBar"><span id="vidchromeProgress"></span></div>
+          <div class="vidchrome-time" id="vidchromeTime">0:00 / 0:10</div>
+        </div>
+        <video id="introVideo" src="intro.mp4" playsinline preload="metadata"></video>
+        <span class="meta"><span>VENKATA DORA / 2026</span><span>REC ●</span></span>
+      </div>
+    </div>
+
+    <div class="scroll-cue" id="scrollCue">
+      <span>scroll to enter</span>
+      <span class="chev"></span>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 2 · ABOUT ═══ -->
+  <section class="about" id="about">
+    <div class="about-wrap">
+      <div class="about-text">
+        <div class="eyebrow reveal">02 — THE CORE</div>
+        <h2 class="reveal">Python, LLMs, and the cloud — that's where I live.</h2>
+        <p class="reveal" id="bio-1"></p>
+        <p class="reveal" id="bio-2"></p>
+        <div class="stats">
+          <div class="stat reveal"><div class="num" data-count="9">0</div><div class="lbl">Years shipping</div></div>
+          <div class="stat reveal"><div class="num" data-count="4">0</div><div class="lbl">Companies</div></div>
+          <div class="stat reveal"><div class="num" data-count="30" data-suffix="+">0</div><div class="lbl">Production services</div></div>
+        </div>
+      </div>
+      <div class="about-right"><!-- 3D constellation is rendered to canvas behind --></div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 3 · EXPERIENCE ═══ -->
+  <section class="experience" id="experience">
+    <div class="experience-wrap">
+      <div class="exp-head">
+        <div class="eyebrow reveal" style="justify-content:center">03 — THE TIMELINE</div>
+        <h2 class="reveal">Where I've shipped.</h2>
+      </div>
+
+      <div class="timeline">
+        <div class="role">
+          <span class="node" data-node="0"></span>
+          <div class="role-card" data-tilt>
+            <div class="where">Morgan Stanley · Jersey City, NJ</div>
+            <h3>Senior Python Developer</h3>
+            <div class="when">Feb 2025 → Present</div>
+            <ul>
+              <li>Built <em>AskResearchGPT</em>, an internal GenAI research assistant for analysts</li>
+              <li>Architected RAG orchestration with DRF + FastAPI + LangChain + FAISS</li>
+              <li>Event-driven document ingestion via AWS Lambda, SQS, S3, CloudWatch</li>
+              <li>Secured APIs with OAuth 2.0, JWT, RBAC for financial-research users</li>
+            </ul>
+            <div class="tech">
+              <span>Python</span><span>DRF</span><span>FastAPI</span><span>Pydantic</span><span>RAG</span><span>LangChain</span><span>FAISS</span><span>Embeddings</span><span>AWS Lambda</span><span>SQS</span><span>S3</span><span>CloudWatch</span><span>Kafka</span><span>Snowflake</span><span>Redis</span><span>OAuth2</span><span>JWT</span><span>Docker</span><span>Kubernetes</span><span>Jenkins</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="role">
+          <span class="node" data-node="1"></span>
+          <div class="role-card" data-tilt>
+            <div class="where">Centene Corporation · Clayton, MO</div>
+            <h3>Python Developer</h3>
+            <div class="when">Jun 2023 → Jan 2025</div>
+            <ul>
+              <li>Backend for <em>Choose Tomorrow™</em>, a healthcare ML platform for suicide-risk prediction</li>
+              <li>Prepared data for Logistic Regression, Random Forest, XGBoost models</li>
+              <li>ETL pipelines with Databricks, PySpark, Airflow into Redshift</li>
+              <li>PHI/PII-safe API design with role-based access and audit logging</li>
+            </ul>
+            <div class="tech">
+              <span>Python</span><span>Django</span><span>DRF</span><span>FastAPI</span><span>Celery</span><span>PySpark</span><span>Databricks</span><span>Airflow</span><span>Pandas</span><span>NumPy</span><span>XGBoost</span><span>Random Forest</span><span>MySQL</span><span>DynamoDB</span><span>Redshift</span><span>AWS Lambda</span><span>S3</span><span>EC2</span><span>CloudWatch</span><span>Docker</span><span>Jenkins</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="role">
+          <span class="node" data-node="2"></span>
+          <div class="role-card" data-tilt>
+            <div class="where">Best Buy · Richfield, MN</div>
+            <h3>Python Developer</h3>
+            <div class="when">Oct 2021 → May 2023</div>
+            <ul>
+              <li>Internal retail platforms for planning, inventory, SKU feed review</li>
+              <li>Django + Flask backends deployed on Google App Engine</li>
+              <li>Batch jobs and cron routines for retail data feeds</li>
+            </ul>
+            <div class="tech">
+              <span>Python</span><span>Django</span><span>DRF</span><span>Flask</span><span>webapp2</span><span>MySQL</span><span>PostgreSQL</span><span>Oracle</span><span>SQL Server</span><span>Google App Engine</span><span>Google Cloud Storage</span><span>Cloud IAM</span><span>jQuery</span><span>AJAX</span><span>Bootstrap</span><span>Postman</span><span>TDD</span><span>Git</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="role">
+          <span class="node" data-node="3"></span>
+          <div class="role-card" data-tilt>
+            <div class="where">MUFG Union Bank · New York, NY</div>
+            <h3>Python Developer</h3>
+            <div class="when">Dec 2019 → Sep 2021</div>
+            <ul>
+              <li>Backend services for banking platforms — secure, audited, transactional</li>
+              <li>REST APIs and data processing for compliance-grade financial workflows</li>
+              <li>Production deployments, monitoring, and incident response on AWS</li>
+            </ul>
+            <div class="tech">
+              <span>Python</span><span>Django</span><span>Flask</span><span>REST APIs</span><span>PostgreSQL</span><span>MongoDB</span><span>AWS</span><span>Linux</span><span>Git</span><span>Jenkins</span><span>Agile</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 4 · SKILLS ═══ -->
+  <section class="skills" id="skills">
+    <div class="skills-wrap">
+      <div class="skills-side">
+        <div class="eyebrow reveal">04 — THE ARSENAL</div>
+        <h2 class="reveal">Every tool, in one orbit.</h2>
+        <p class="reveal">Drag the sphere. Hover a tag. Color tells you what it is.</p>
+        <div class="skills-legend reveal">
+          <div class="row"><span class="dot" style="background:#FF8C42"></span> AI / ML — RAG, LangChain, FAISS, embeddings</div>
+          <div class="row"><span class="dot" style="background:#00E5FF"></span> Languages / Frameworks — Python, Django, FastAPI</div>
+          <div class="row"><span class="dot" style="background:#f3efe8"></span> Databases — Postgres, Mongo, Redis, Snowflake</div>
+          <div class="row"><span class="dot" style="background:#ffb37a"></span> Cloud — AWS, Azure, GCP</div>
+          <div class="row"><span class="dot" style="background:#7fe9ff"></span> DevOps — Docker, K8s, Terraform</div>
+          <div class="row"><span class="dot" style="background:#8a857d"></span> Data — Pandas, Airflow, Spark, Kafka</div>
+        </div>
+      </div>
+      <div class="skills-canvas" id="skills-canvas">
+        <div class="hint">▲ drag to spin</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 4.5 · STACK ═══ -->
+  <section class="stack" id="stack">
+    <div class="stack-wrap">
+      <div class="stack-head">
+        <h2 class="section-title reveal" style="text-align:center; margin-left:auto; margin-right:auto;">The full stack, on the table.</h2>
+        <p class="reveal">Every category. Every tool. No 3D between you and the list.</p>
+      </div>
+      <div class="stack-grid reveal" id="stack-grid">
+        <article class="stack-card" style="--cat-color:#00E5FF">
+          <h3>Backend</h3>
+          <div class="stack-list">
+            <span class="hot">Python</span><span>SQL</span><span>Go / Golang exposure</span><span>Django</span><span>Django REST Framework</span><span>FastAPI</span><span>Flask</span><span>webapp2</span><span>Pydantic</span><span>RESTful APIs</span><span>SOAP</span><span>Microservices</span><span>Django ORM</span><span>SQLAlchemy</span><span>Celery</span><span>Celery Beat</span><span>API Versioning</span><span>OpenAPI / Swagger</span><span>OAuth 2.0</span><span>JWT</span><span>RBAC</span><span>Exception Middleware</span><span>Repository Pattern</span><span>Service Layer</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#FF8C42">
+          <h3>AI / ML &amp; GenAI</h3>
+          <div class="stack-list">
+            <span class="hot">LLM</span><span>RAG</span><span>OpenAI API</span><span>LangChain</span><span>Prompt Engineering</span><span>Embeddings</span><span>FAISS</span><span>Vector Search</span><span>Semantic Search</span><span>scikit-learn</span><span>Metadata Filters</span><span>Model-ready Inputs</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#999999">
+          <h3>Data / ETL</h3>
+          <div class="stack-list">
+            <span class="hot">Pandas</span><span>NumPy</span><span>PySpark</span><span>Databricks</span><span>Apache Airflow</span><span>Spark SQL</span><span>Kafka</span><span>ETL Pipelines</span><span>Data Ingestion</span><span>Batch Processing</span><span>Cron Jobs</span><span>JSON</span><span>XML</span><span>BeautifulSoup</span><span>lxml</span><span>regex</span><span>Data Validation</span><span>Data Transformation</span><span>Data Reconciliation</span><span>File Processing</span><span>Reporting Data Preparation</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#E5E5E5">
+          <h3>Databases</h3>
+          <div class="stack-list">
+            <span class="hot">MySQL</span><span>PostgreSQL</span><span>Amazon DocumentDB</span><span>MongoDB</span><span>DynamoDB</span><span>Amazon Redshift</span><span>Snowflake</span><span>Redis</span><span>SQL Server</span><span>Azure SQL Database</span><span>Oracle</span><span>Stored Procedures</span><span>SQL Tuning</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#FFB380">
+          <h3>Cloud</h3>
+          <div class="stack-list">
+            <span class="hot">AWS Lambda</span><span>Amazon S3</span><span>EC2</span><span>Amazon RDS</span><span>API Gateway</span><span>SQS / EventBridge</span><span>CloudWatch</span><span>Step Functions</span><span>AWS Glue</span><span>ECS / Fargate</span><span>IAM</span><span>Azure App Service</span><span>Azure VM</span><span>Azure Blob Storage</span><span>Azure Monitor</span><span>Application Insights</span><span>Azure Active Directory</span><span>Azure Key Vault</span><span>Google App Engine</span><span>Google Compute Engine</span><span>Google Cloud Storage</span><span>Cloud IAM</span><span>Cloud Logging</span><span>Cloud Monitoring</span><span>OpenStack</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#66E5FF">
+          <h3>DevOps</h3>
+          <div class="stack-list">
+            <span class="hot">Docker</span><span>Kubernetes</span><span>Jenkins</span><span>Terraform</span><span>Git</span><span>GitHub</span><span>GitLab</span><span>Bitbucket</span><span>SVN</span><span>Azure Repos</span><span>Azure Pipelines</span><span>Git Branching</span><span>Pull Requests</span><span>Code Reviews</span><span>CI/CD Pipelines</span><span>Linux</span><span>Bash</span><span>Apache Web Server</span><span>Gunicorn</span><span>Nginx</span><span>Uvicorn</span><span>Secrets Management</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#00E5FF">
+          <h3>Frontend</h3>
+          <div class="stack-list">
+            <span class="hot">React.js</span><span>AngularJS</span><span>Basic Frontend Integration</span><span>JavaScript</span><span>jQuery</span><span>AJAX</span><span>HTML5</span><span>XHTML</span><span>CSS3</span><span>Bootstrap</span><span>JSON</span>
+          </div>
+        </article>
+        <article class="stack-card" style="--cat-color:#999999">
+          <h3>Testing / Tools</h3>
+          <div class="stack-list">
+            <span class="hot">PyTest</span><span>PyUnit</span><span>pytest fixtures</span><span>mocking / unittest.mock</span><span>Postman</span><span>Selenium</span><span>API Contract Validation</span><span>JIRA</span><span>Confluence</span><span>Agile / Scrum</span><span>UAT</span><span>TDD</span><span>UML</span><span>Rational Rose</span><span>Google Analytics</span><span>Aspose PDF</span><span>Structured Logging</span><span>Log Analysis</span><span>Production Support</span><span>SLA / Incident Support</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 5 · SIGNATURE PROJECT ═══ -->
+  <section class="project" id="project">
+    <div class="project-wrap">
+      <div class="project-intro">
+        <div class="eyebrow reveal" style="justify-content:center">05 — SIGNATURE PROJECT</div>
+        <h2 class="reveal">AskResearchGPT.</h2>
+        <p class="reveal">A retrieval-augmented research assistant that turns 10,000-page research archives into answers analysts can act on — in seconds.</p>
+        <div class="reveal" style="margin-top:14px; font-family:var(--mono); font-size:11px; letter-spacing:.3em; color:var(--ink-dim); text-transform:uppercase;">Morgan Stanley · 2025 — Present</div>
+      </div>
+
+      <div class="pipeline-card">
+        <div class="stack-callout">
+          <div class="lbl">▢ Tech Stack</div>
+          <div class="pills">
+            <span>Python</span><span>Django REST Framework</span><span>FastAPI</span><span>Pydantic</span><span>RAG</span><span>LangChain</span><span>FAISS</span><span>Embeddings</span><span>MySQL</span><span>Amazon DocumentDB</span><span>AWS Lambda</span><span>SQS</span><span>S3</span><span>CloudWatch</span><span>Kafka</span><span>Snowflake</span><span>Redis</span><span>OAuth 2.0</span><span>JWT</span><span>Docker</span><span>Kubernetes</span><span>Jenkins</span><span>React.js</span>
+          </div>
+        </div>
+        <div class="pipeline">
+          <svg viewBox="0 0 1200 240" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <linearGradient id="flow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%"  stop-color="#FF8C42" stop-opacity="0"/>
+                <stop offset="50%" stop-color="#FF8C42" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+              </linearGradient>
+              <filter id="ppglow" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur stdDeviation="2.5" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+            </defs>
+
+            <g font-family="JetBrains Mono, monospace" text-anchor="middle">
+              <!-- DOCUMENT -->
+              <g transform="translate(110,110)">
+                <rect x="-58" y="-38" width="116" height="76" rx="6" fill="none" stroke="#FF8C42" stroke-width="1"/>
+                <!-- file icon -->
+                <g stroke="#FF8C42" stroke-width="1" fill="none">
+                  <path d="M -12 -22 L 6 -22 L 12 -16 L 12 8 L -12 8 Z"/>
+                  <line x1="-7" y1="-14" x2="7" y2="-14"/>
+                  <line x1="-7" y1="-8"  x2="7" y2="-8"/>
+                  <line x1="-7" y1="-2"  x2="3" y2="-2"/>
+                </g>
+                <text y="26" font-size="12" letter-spacing="2" fill="#FF8C42">DOCUMENT</text>
+                <text y="62" font-size="10" letter-spacing="1.5" fill="#807c75">Parse</text>
+              </g>
+
+              <!-- EMBEDDINGS -->
+              <g transform="translate(330,110)">
+                <rect x="-66" y="-38" width="132" height="76" rx="6" fill="none" stroke="#FF8C42" stroke-width="1"/>
+                <g fill="#FF8C42">
+                  <circle cx="-22" cy="-10" r="1.5"/><circle cx="-12" cy="-14" r="1.5"/><circle cx="-2" cy="-6" r="1.5"/>
+                  <circle cx="8" cy="-12" r="1.5"/><circle cx="18" cy="-10" r="1.5"/><circle cx="-18" cy="0" r="1.5"/>
+                  <circle cx="-4" cy="4" r="1.5"/><circle cx="10" cy="0" r="1.5"/><circle cx="22" cy="2" r="1.5"/>
+                </g>
+                <text y="26" font-size="12" letter-spacing="2" fill="#FF8C42">EMBEDDINGS</text>
+                <text y="62" font-size="10" letter-spacing="1.5" fill="#807c75">Chunk + embed</text>
+              </g>
+
+              <!-- FAISS / VECTOR DB -->
+              <g transform="translate(560,110)">
+                <circle r="46" fill="none" stroke="#FF8C42" stroke-width="1" stroke-dasharray="3 4">
+                  <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="20s" repeatCount="indefinite"/>
+                </circle>
+                <circle r="32" fill="none" stroke="#FF8C42" stroke-width="1" opacity=".4"/>
+                <text y="-2" font-size="12" letter-spacing="2" fill="#FF8C42">FAISS</text>
+                <text y="14" font-size="9" letter-spacing="1.5" fill="#807c75">VECTOR DB</text>
+                <text y="80" font-size="10" letter-spacing="1.5" fill="#807c75">Retrieve top-k</text>
+              </g>
+
+              <!-- LLM -->
+              <g transform="translate(800,110)">
+                <rect x="-58" y="-38" width="116" height="76" rx="6" fill="none" stroke="#00E5FF" stroke-width="1"/>
+                <!-- chip icon -->
+                <g stroke="#00E5FF" stroke-width="1" fill="none">
+                  <rect x="-14" y="-14" width="28" height="20" rx="2"/>
+                  <line x1="-18" y1="-9" x2="-14" y2="-9"/><line x1="-18" y1="-3" x2="-14" y2="-3"/>
+                  <line x1="14" y1="-9" x2="18" y2="-9"/><line x1="14" y1="-3" x2="18" y2="-3"/>
+                  <line x1="-9" y1="-18" x2="-9" y2="-14"/><line x1="-3" y1="-18" x2="-3" y2="-14"/>
+                  <line x1="3" y1="-18" x2="3" y2="-14"/><line x1="9" y1="-18" x2="9" y2="-14"/>
+                </g>
+                <text y="26" font-size="12" letter-spacing="2" fill="#00E5FF">LLM</text>
+                <text y="62" font-size="10" letter-spacing="1.5" fill="#807c75">Ground answer</text>
+              </g>
+
+              <!-- ANSWER -->
+              <g transform="translate(1050,110)">
+                <rect x="-66" y="-38" width="132" height="76" rx="6" fill="none" stroke="#00E5FF" stroke-width="1"/>
+                <g fill="#00E5FF" font-family="JetBrains Mono, monospace">
+                  <text y="-12" font-size="10" letter-spacing="1">grounded</text>
+                  <text y="2" font-size="10" letter-spacing="1">answer</text>
+                  <text y="16" font-size="10" letter-spacing="1.2">[ 1 ] [ 2 ]</text>
+                </g>
+                <text y="26" font-size="12" letter-spacing="2" fill="#00E5FF">ANSWER</text>
+                <text y="62" font-size="10" letter-spacing="1.5" fill="#807c75">Cite sources</text>
+              </g>
+            </g>
+
+            <!-- connecting flow lines -->
+            <g stroke-width="1" fill="none">
+              <line x1="168" y1="110" x2="266" y2="110" stroke="url(#flow)" filter="url(#ppglow)"/>
+              <line x1="396" y1="110" x2="514" y2="110" stroke="url(#flow)" filter="url(#ppglow)"/>
+              <line x1="606" y1="110" x2="742" y2="110" stroke="url(#flow)" filter="url(#ppglow)"/>
+              <line x1="858" y1="110" x2="984" y2="110" stroke="url(#flow)" filter="url(#ppglow)"/>
+            </g>
+
+            <!-- traveling packets on a 4s loop -->
+            <g>
+              <circle r="3" fill="#FF8C42" filter="url(#ppglow)">
+                <animateMotion dur="4s" repeatCount="indefinite" path="M 168 110 L 266 110"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="4s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="3" fill="#FF8C42" filter="url(#ppglow)">
+                <animateMotion dur="4s" begin="0.8s" repeatCount="indefinite" path="M 396 110 L 514 110"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="4s" begin="0.8s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="3" fill="#FF8C42" filter="url(#ppglow)">
+                <animateMotion dur="4s" begin="1.6s" repeatCount="indefinite" path="M 606 110 L 742 110"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="4s" begin="1.6s" repeatCount="indefinite"/>
+              </circle>
+              <circle r="3" fill="#00E5FF" filter="url(#ppglow)">
+                <animateMotion dur="4s" begin="2.4s" repeatCount="indefinite" path="M 858 110 L 984 110"/>
+                <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.1;0.9;1" dur="4s" begin="2.4s" repeatCount="indefinite"/>
+              </circle>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="pcards">
+        <div class="pcard reveal" data-tilt>
+          <div class="ix">01 · Problem</div><h4>Research is buried.</h4>
+          <p>Analysts spend hours hunting across PDFs, decks, and earnings transcripts for one fact.</p>
+        </div>
+        <div class="pcard reveal" data-tilt>
+          <div class="ix">02 · Solution</div><h4>Retrieval + LLM.</h4>
+          <p>FAISS vector search returns the right passages; an LLM grounds the answer in citations.</p>
+        </div>
+        <div class="pcard reveal" data-tilt>
+          <div class="ix">03 · Stack</div><h4>Python · LangChain.</h4>
+          <p>FastAPI orchestrator, Lambda ingestion, Snowflake metadata, OAuth2 + RBAC at the edge.</p>
+        </div>
+        <div class="pcard reveal" data-tilt>
+          <div class="ix">04 · Impact</div><h4>Minutes → seconds.</h4>
+          <p>Analyst lookup time collapses from 20+ minutes to under 5 seconds, with cited sources.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ SECTION 6 · CONTACT ═══ -->
+  <section class="contact" id="contact">
+    <div class="contact-wrap">
+      <div class="eyebrow reveal" style="justify-content:center">06 — THE EXIT</div>
+      <h2 class="reveal">Let's build <span class="cyan">something.</span></h2>
+      <a class="email reveal" href="mailto:venkatasworkofficial@gmail.com" data-magnetic>venkatasworkofficial@gmail.com</a>
+      <div class="phone reveal">+1 (973) 544-5393</div>
+      <div class="social reveal">
+        <a href="#" data-magnetic>LinkedIn ↗</a>
+        <a href="#" data-magnetic>GitHub ↗</a>
+        <a href="#top" data-magnetic>Back to top ↑</a>
+      </div>
+      <div class="contact-footer reveal">
+        Python <span>·</span> Django <span>·</span> FastAPI <span>·</span> RAG <span>·</span> LangChain <span>·</span> AWS <span>·</span> Kafka <span>·</span> Snowflake <span>·</span> Kubernetes — venkatasworkofficial@gmail.com
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Designed and built by Venkata Dora · 2026</footer>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     SCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const mobile  = window.matchMedia('(max-width: 768px)').matches;
+
+/* ───────── Lenis smooth scroll ───────── */
+const lenis = new Lenis({
+  duration: 1.15,
+  easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+  smoothWheel: !reduced,
+});
+function rafLoop(t){ lenis.raf(t); requestAnimationFrame(rafLoop); }
+requestAnimationFrame(rafLoop);
+
+gsap.registerPlugin(ScrollTrigger);
+lenis.on('scroll', ScrollTrigger.update);
+
+/* ───────── three.js setup ───────── */
+const canvas = document.getElementById('scene');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias:true, alpha:true, powerPreference:'high-performance' });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+renderer.setSize(innerWidth, innerHeight);
+renderer.setClearColor(0x020204, 1);
+
+const scene = new THREE.Scene();
+scene.fog = new THREE.FogExp2(0x020204, 0.018);
+
+const camera = new THREE.PerspectiveCamera(55, innerWidth/innerHeight, 0.1, 400);
+camera.position.set(0, 0, 18);
+
+/* ───────── starfield (always on) ───────── */
+const STAR_COUNT = mobile ? 800 : 2200;
+const starGeo = new THREE.BufferGeometry();
+const starPos = new Float32Array(STAR_COUNT*3);
+const starCol = new Float32Array(STAR_COUNT*3);
+for(let i=0;i<STAR_COUNT;i++){
+  const r = 80 + Math.random()*180;
+  const theta = Math.random()*Math.PI*2;
+  const phi   = Math.acos(2*Math.random()-1);
+  starPos[i*3+0] = r * Math.sin(phi)*Math.cos(theta);
+  starPos[i*3+1] = r * Math.sin(phi)*Math.sin(theta);
+  starPos[i*3+2] = r * Math.cos(phi);
+  const c = Math.random();
+  if(c < 0.06){ starCol[i*3]=1; starCol[i*3+1]=0.55; starCol[i*3+2]=0.25; }
+  else if(c<0.1){ starCol[i*3]=0; starCol[i*3+1]=0.9; starCol[i*3+2]=1; }
+  else { const g = 0.6 + Math.random()*0.4; starCol[i*3]=g; starCol[i*3+1]=g; starCol[i*3+2]=g; }
+}
+starGeo.setAttribute('position', new THREE.BufferAttribute(starPos,3));
+starGeo.setAttribute('color',    new THREE.BufferAttribute(starCol,3));
+const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
+  size: 0.38, vertexColors:true, transparent:true, opacity:0.95, sizeAttenuation:true, depthWrite:false, blending:THREE.AdditiveBlending,
+}));
+scene.add(stars);
+
+/* ───────── icosahedron wireframe (hero hero) ───────── */
+const icoGeo = new THREE.IcosahedronGeometry(4.4, 1);
+const icoWire = new THREE.LineSegments(
+  new THREE.WireframeGeometry(icoGeo),
+  new THREE.LineBasicMaterial({ color: 0xFF8C42, transparent:true, opacity:1 })
+);
+icoWire.position.set(0, 0, -2);
+scene.add(icoWire);
+
+const icoCore = new THREE.Mesh(
+  new THREE.IcosahedronGeometry(4.2, 1),
+  new THREE.MeshBasicMaterial({ color:0xFF8C42, transparent:true, opacity:0.04 })
+);
+icoCore.position.copy(icoWire.position);
+scene.add(icoCore);
+
+/* ───────── morphing particle cloud ───────── */
+const N = mobile ? 600 : 1400;
+
+// stage target arrays (length N*3) for each scene
+const stages = {
+  ico: new Float32Array(N*3),       // 0 hero — on icosahedron faces
+  graph: new Float32Array(N*3),     // 1 about — tech-graph constellation
+  spine: new Float32Array(N*3),     // 2 experience — vertical line
+  sphere: new Float32Array(N*3),    // 3 skills — large sphere shell
+  pipe: new Float32Array(N*3),      // 4 project — pipeline left→right
+  glyph: new Float32Array(N*3),     // 5 contact — tight spiral glyph
+};
+
+// stage 0 — on the icosahedron surface
+{
+  const tmp = new THREE.Vector3();
+  const sample = new THREE.IcosahedronGeometry(4.0, 2);
+  const posAttr = sample.attributes.position;
+  for(let i=0;i<N;i++){
+    const idx = (Math.random()*posAttr.count)|0;
+    tmp.fromBufferAttribute(posAttr, idx);
+    tmp.multiplyScalar(0.95 + Math.random()*0.3);
+    stages.ico[i*3+0]=tmp.x; stages.ico[i*3+1]=tmp.y; stages.ico[i*3+2]=tmp.z;
+  }
+  sample.dispose();
+}
+
+// stage 1 — tech-graph constellation: ~25 "node" clusters with category colors
+// categories: amber=AI/ML · cyan=Lang/Framework · white=Data · ambersoft=Cloud · pale-cyan=DevOps
+const C_AI = '#FF8C42', C_LANG = '#00E5FF', C_DATA = '#f3efe8', C_CLOUD = '#ffb37a', C_DEVOPS = '#7fe9ff';
+const NODE_DEFS = [
+  ['Python',C_LANG],['Django',C_LANG],['DRF',C_LANG],['FastAPI',C_LANG],['Pydantic',C_LANG],['SQLAlchemy',C_LANG],
+  ['RAG',C_AI],['LangChain',C_AI],['FAISS',C_AI],['OpenAI API',C_AI],['Embeddings',C_AI],['Vector Search',C_AI],
+  ['MySQL',C_DATA],['PostgreSQL',C_DATA],['DocumentDB',C_DATA],['DynamoDB',C_DATA],['Redis',C_DATA],['Redshift',C_DATA],['Snowflake',C_DATA],
+  ['Pandas',C_DATA],['Airflow',C_DATA],['Spark SQL',C_DATA],['Kafka',C_DATA],
+  ['AWS Lambda',C_CLOUD],['S3',C_CLOUD],['API Gateway',C_CLOUD],['SQS',C_CLOUD],['CloudWatch',C_CLOUD],['Azure App Service',C_CLOUD],
+  ['Docker',C_DEVOPS],['Kubernetes',C_DEVOPS],['Jenkins',C_DEVOPS],['Terraform',C_DEVOPS],['GitHub',C_DEVOPS],['GitLab',C_DEVOPS],
+];
+// Fibonacci sphere — true globe, evenly distributed, no inside-the-sphere stragglers
+const GLOBE_R = 4.4;
+const NODES = NODE_DEFS.map((d, i)=>{
+  const n = NODE_DEFS.length;
+  const phi   = Math.acos(1 - 2*(i+0.5)/n);
+  const theta = Math.PI * (1 + Math.sqrt(5)) * (i+0.5);
+  return {
+    label: d[0],
+    color: d[1],
+    pos: new THREE.Vector3(
+      GLOBE_R*Math.sin(phi)*Math.cos(theta),
+      GLOBE_R*Math.sin(phi)*Math.sin(theta),
+      GLOBE_R*Math.cos(phi)
+    )
+  };
+});
+{
+  for(let i=0;i<N;i++){
+    const node = NODES[i % NODES.length];
+    const offset = new THREE.Vector3(
+      (Math.random()-.5)*0.7,
+      (Math.random()-.5)*0.7,
+      (Math.random()-.5)*0.7
+    );
+    const p = node.pos.clone().add(offset);
+    stages.graph[i*3+0]=p.x; stages.graph[i*3+1]=p.y; stages.graph[i*3+2]=p.z;
+  }
+}
+
+// stage 2 — vertical spine
+{
+  for(let i=0;i<N;i++){
+    stages.spine[i*3+0] = (Math.random()-.5)*0.4;
+    stages.spine[i*3+1] = (Math.random()-.5)*14;
+    stages.spine[i*3+2] = (Math.random()-.5)*0.4;
+  }
+}
+
+// stage 3 — sphere shell (skills sphere — sphere itself; labels drawn as sprites)
+{
+  for(let i=0;i<N;i++){
+    const r = 5.0 + (Math.random()-.5)*0.1;
+    const t = Math.random()*Math.PI*2;
+    const p = Math.acos(2*Math.random()-1);
+    stages.sphere[i*3+0] = r*Math.sin(p)*Math.cos(t);
+    stages.sphere[i*3+1] = r*Math.sin(p)*Math.sin(t);
+    stages.sphere[i*3+2] = r*Math.cos(p);
+  }
+}
+
+// stage 4 — pipeline: dense column on left, streaming right
+{
+  for(let i=0;i<N;i++){
+    const t = Math.random();
+    stages.pipe[i*3+0] = -5 + t*10;            // left to right
+    stages.pipe[i*3+1] = (Math.random()-.5)* (1.4 - Math.abs(t-0.5)*0.8);
+    stages.pipe[i*3+2] = (Math.random()-.5)*0.6;
+  }
+}
+
+// stage 5 — convergent spiral
+{
+  for(let i=0;i<N;i++){
+    const t = i/N;
+    const r = 0.6 + Math.pow(t, 0.5) * 2.6;
+    const a = t * Math.PI * 8;
+    stages.glyph[i*3+0] = Math.cos(a)*r;
+    stages.glyph[i*3+1] = Math.sin(a)*r * 0.6;
+    stages.glyph[i*3+2] = (t-0.5)*1.6;
+  }
+}
+
+const particleGeo = new THREE.BufferGeometry();
+const particlePos = new Float32Array(N*3);
+const particleCol = new Float32Array(N*3);
+const particleSiz = new Float32Array(N);
+for(let i=0;i<N;i++){
+  particlePos[i*3+0] = stages.ico[i*3+0];
+  particlePos[i*3+1] = stages.ico[i*3+1];
+  particlePos[i*3+2] = stages.ico[i*3+2];
+  const isCyan = Math.random() < 0.18;
+  if(isCyan){ particleCol[i*3]=0.06; particleCol[i*3+1]=1; particleCol[i*3+2]=1; }
+  else      { particleCol[i*3]=1; particleCol[i*3+1]=0.64; particleCol[i*3+2]=0.32; }
+  particleSiz[i] = 0.085 + Math.random()*0.135;
+}
+particleGeo.setAttribute('position', new THREE.BufferAttribute(particlePos, 3));
+particleGeo.setAttribute('color',    new THREE.BufferAttribute(particleCol, 3));
+particleGeo.setAttribute('size',     new THREE.BufferAttribute(particleSiz, 1));
+
+const particleMat = new THREE.ShaderMaterial({
+  transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
+  uniforms:{
+    uTime:{ value:0 },
+    uPulse:{ value:0 },
+  },
+  vertexShader:`
+    attribute float size;
+    varying vec3 vCol;
+    uniform float uTime;
+    void main(){
+      vCol = color;
+      vec4 mv = modelViewMatrix * vec4(position,1.0);
+      gl_PointSize = size * (320.0 / -mv.z);
+      gl_Position = projectionMatrix * mv;
+    }
+  `,
+  fragmentShader:`
+    varying vec3 vCol;
+    uniform float uPulse;
+    void main(){
+      vec2 c = gl_PointCoord - 0.5;
+      float d = length(c);
+      float a = smoothstep(0.5, 0.0, d);
+      a *= a;
+      gl_FragColor = vec4(vCol * (1.18 + uPulse*0.72), min(1.0, a * 1.16));
+    }
+  `,
+  vertexColors:true,
+});
+const particles = new THREE.Points(particleGeo, particleMat);
+scene.add(particles);
+
+/* ───────── connecting lines for tech graph ───────── */
+const linePos = [];
+for(let i=0;i<NODES.length;i++){
+  for(let j=i+1;j<NODES.length;j++){
+    if(NODES[i].pos.distanceTo(NODES[j].pos) < 3.4){
+      linePos.push(NODES[i].pos.x, NODES[i].pos.y, NODES[i].pos.z);
+      linePos.push(NODES[j].pos.x, NODES[j].pos.y, NODES[j].pos.z);
+    }
+  }
+}
+const graphLineGeo = new THREE.BufferGeometry();
+graphLineGeo.setAttribute('position', new THREE.Float32BufferAttribute(linePos, 3));
+const graphLines = new THREE.LineSegments(graphLineGeo, new THREE.LineBasicMaterial({
+  color:0xFF8C42, transparent:true, opacity:0
+}));
+scene.add(graphLines);
+
+/* ───────── labels (sprites) ───────── */
+function makeLabel(text, color='#FF8C42', size=46){
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  ctx.font = `500 ${size}px 'JetBrains Mono', monospace`;
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  // soft 1-2px text-shadow only, NO bloom
+  ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 2; ctx.shadowOffsetY = 1;
+  ctx.fillStyle = color;
+  ctx.fillText(text, c.width/2, c.height/2);
+  const tex = new THREE.CanvasTexture(c);
+  tex.anisotropy = 4;
+  // normal blending so overlapping labels don't compound into white blowout
+  const mat = new THREE.SpriteMaterial({ map:tex, transparent:true, depthWrite:false, depthTest:false, blending:THREE.NormalBlending });
+  const s = new THREE.Sprite(mat);
+  s.scale.set(2.0, 0.5, 1);
+  return s;
+}
+
+// graph labels (category-colored)
+const graphLabels = new THREE.Group();
+NODES.forEach(n=>{
+  const lab = makeLabel(n.label, n.color || '#ffb37a', 46);
+  lab.position.copy(n.pos).add(new THREE.Vector3(0, 0.55, 0));
+  lab.material.opacity = 0;
+  graphLabels.add(lab);
+});
+scene.add(graphLabels);
+
+// skills sphere labels (deduped, no duplicates)
+const SKILLS = [
+  // ai/ml — amber
+  ['RAG','#FF8C42'],['LangChain','#FF8C42'],['FAISS','#FF8C42'],['Embeddings','#FF8C42'],
+  ['Vector Search','#FF8C42'],['OpenAI API','#FF8C42'],['LLM','#FF8C42'],['scikit-learn','#FF8C42'],
+  // backend — cyan
+  ['Python','#00E5FF'],['Django','#00E5FF'],['DRF','#00E5FF'],['FastAPI','#00E5FF'],['Flask','#00E5FF'],
+  ['Pydantic','#00E5FF'],['SQLAlchemy','#00E5FF'],['Celery','#00E5FF'],['OpenAPI','#00E5FF'],
+  // databases — soft white
+  ['MySQL','#f3efe8'],['PostgreSQL','#f3efe8'],['DocumentDB','#f3efe8'],['MongoDB','#f3efe8'],
+  ['DynamoDB','#f3efe8'],['Redis','#f3efe8'],['Redshift','#f3efe8'],['Snowflake','#f3efe8'],['SQL Server','#f3efe8'],
+  // cloud — pale amber
+  ['AWS Lambda','#ffb37a'],['S3','#ffb37a'],['EC2','#ffb37a'],['API Gateway','#ffb37a'],
+  ['SQS','#ffb37a'],['CloudWatch','#ffb37a'],['Azure App Service','#ffb37a'],['GCP','#ffb37a'],
+  // devops — pale cyan
+  ['Docker','#7fe9ff'],['Kubernetes','#7fe9ff'],['Jenkins','#7fe9ff'],['Terraform','#7fe9ff'],['GitHub','#7fe9ff'],['GitLab','#7fe9ff'],
+  // data — gray
+  ['Pandas','#aaa49a'],['NumPy','#aaa49a'],['PySpark','#aaa49a'],['Databricks','#aaa49a'],['Airflow','#aaa49a'],['Spark SQL','#aaa49a'],['Kafka','#aaa49a'],['ETL','#aaa49a'],
+];
+const skillSphere = new THREE.Group();
+const skillSprites = [];
+SKILLS.forEach((s, i)=>{
+  const lab = makeLabel(s[0], s[1], 44);
+  // fibonacci sphere
+  const phi = Math.acos(-1 + 2*(i+0.5)/SKILLS.length);
+  const theta = Math.PI * (1 + Math.sqrt(5)) * (i+0.5);
+  const R = 5.8;
+  lab.position.set(R*Math.cos(theta)*Math.sin(phi), R*Math.sin(theta)*Math.sin(phi), R*Math.cos(phi));
+  lab.scale.set(2.0, 0.5, 1);
+  lab.material.opacity = 0;
+  skillSprites.push(lab);
+  skillSphere.add(lab);
+});
+scene.add(skillSphere);
+
+// experience spine node sprites
+const spineNodes = new THREE.Group();
+const spineSprites = [];
+for(let i=0;i<4;i++){
+  const lab = makeLabel('●', '#FF8C42', 96);
+  lab.position.set(0.1, 5 - i*3.2, 0);
+  lab.scale.set(0.8, 0.8, 1);
+  lab.material.opacity = 0;
+  spineSprites.push(lab);
+  spineNodes.add(lab);
+}
+scene.add(spineNodes);
+
+// pipeline icons (document + answer)
+function makeBox(text, color){
+  const c = document.createElement('canvas'); c.width=512; c.height=512;
+  const ctx = c.getContext('2d');
+  ctx.strokeStyle = color; ctx.lineWidth = 6;
+  ctx.shadowColor = color; ctx.shadowBlur=30;
+  ctx.strokeRect(80,80,352,352);
+  ctx.font = `500 56px 'JetBrains Mono', monospace`;
+  ctx.fillStyle = color; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText(text, 256, 256);
+  return new THREE.CanvasTexture(c);
+}
+const docSprite   = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeBox('DOC', '#FF8C42'), transparent:true, depthWrite:false, opacity:0 }));
+docSprite.position.set(-5, 0, 0); docSprite.scale.set(1.6, 1.6, 1);
+scene.add(docSprite);
+const ansSprite   = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeBox('ANSWER', '#00E5FF'), transparent:true, depthWrite:false, opacity:0 }));
+ansSprite.position.set(5, 0, 0); ansSprite.scale.set(1.8, 1.6, 1);
+scene.add(ansSprite);
+
+// glyph (contact) — large amber ring
+const glyphRing = new THREE.Mesh(
+  new THREE.TorusGeometry(2.4, 0.02, 8, 128),
+  new THREE.MeshBasicMaterial({ color:0xFF8C42, transparent:true, opacity:0 })
+);
+scene.add(glyphRing);
+
+/* ───────── post processing ───────── */
+let composer = null;
+if(!mobile && !reduced){
+  composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.4, 0.0);
+  composer.addPass(bloom);
+
+  // chromatic aberration + film grain shader
+  const grainShader = {
+    uniforms:{
+      tDiffuse:{ value:null }, uTime:{ value:0 }, uAmount:{ value:0.0015 }, uGrain:{ value:0.06 },
+    },
+    vertexShader:`varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader:`
+      varying vec2 vUv;
+      uniform sampler2D tDiffuse;
+      uniform float uTime, uAmount, uGrain;
+      float rand(vec2 c){ return fract(sin(dot(c,vec2(12.9898,78.233)))*43758.5453); }
+      void main(){
+        vec2 off = (vUv-0.5)*uAmount;
+        float r = texture2D(tDiffuse, vUv + off).r;
+        float g = texture2D(tDiffuse, vUv).g;
+        float b = texture2D(tDiffuse, vUv - off).b;
+        vec3 col = vec3(r,g,b);
+        float n = rand(vUv*uTime*0.1) - 0.5;
+        col += n * uGrain;
+        // vignette
+        float v = smoothstep(0.95, 0.3, distance(vUv, vec2(0.5)));
+        col *= mix(0.7, 1.0, v);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  };
+  const grainPass = new ShaderPass(grainShader);
+  composer.addPass(grainPass);
+  composer.grainPass = grainPass;
+}
+
+/* ───────── resize ───────── */
+function onResize(){
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  if(composer) composer.setSize(innerWidth, innerHeight);
+}
+window.addEventListener('resize', onResize);
+
+/* ───────── scroll progress driver ───────── */
+let scrollY = 0;
+lenis.on('scroll', e=>{ scrollY = e.scroll; });
+
+// Sections occupy these scroll-progress ranges (0..1 of full doc):
+// We compute on the fly using element offsets so the mapping survives layout.
+const sectionEls = ['#hero','#about','#experience','#skills','#project','#contact'].map(s=>document.querySelector(s));
+
+function getSceneProgress(){
+  // returns float in [0..5] indicating which stage we're in
+  const ys = sectionEls.map(el => el.offsetTop);
+  const ends = ys.slice(1).concat([ document.body.scrollHeight - innerHeight*0.6 ]);
+  const sY = scrollY + innerHeight*0.45;
+  for(let i=0;i<6;i++){
+    if(sY < ends[i]){
+      const t = (sY - ys[i]) / Math.max(1, ends[i]-ys[i]);
+      return i + Math.max(0, Math.min(1, t));
+    }
+  }
+  return 5.999;
+}
+
+/* ───────── camera path keyed by stage ───────── */
+const camKeys = [
+  { pos:new THREE.Vector3( 0,  0, 22), look:new THREE.Vector3(3.1, 0, 0) }, // 0 hero  — icosahedron between intro and video
+  { pos:new THREE.Vector3( 4,  2, 14), look:new THREE.Vector3(-6.2, 0, 0) }, // 1 about — constellation pushed farther right
+  { pos:new THREE.Vector3(10, -2, 16), look:new THREE.Vector3(0,0,0) }, // 2 exp (spine to side)
+  { pos:new THREE.Vector3( 0,  0, 16), look:new THREE.Vector3(-4.5, 0, 0) }, // 3 skills — sphere on RIGHT half
+  { pos:new THREE.Vector3( 0,  0, 13), look:new THREE.Vector3(0,0,0) }, // 4 project
+  { pos:new THREE.Vector3( 0,  0, 28), look:new THREE.Vector3(0,0,0) }, // 5 contact
+];
+
+function lerpV3(out, a, b, t){ out.x=a.x+(b.x-a.x)*t; out.y=a.y+(b.y-a.y)*t; out.z=a.z+(b.z-a.z)*t; }
+
+const lookAtTarget = new THREE.Vector3();
+const camTarget    = new THREE.Vector3();
+const tmpA = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+
+/* ───────── particle morph helper ───────── */
+const STAGE_KEYS = ['ico','graph','spine','sphere','pipe','glyph'];
+function applyMorph(progress){
+  const i = Math.max(0, Math.min(4, Math.floor(progress)));
+  const t = progress - i;
+  const A = stages[STAGE_KEYS[i]];
+  const B = stages[STAGE_KEYS[Math.min(5,i+1)]];
+  // ease
+  const e = t<0.5 ? 2*t*t : 1 - Math.pow(-2*t+2,2)/2;
+  const arr = particleGeo.attributes.position.array;
+  for(let k=0;k<N*3;k++){
+    arr[k] = A[k] + (B[k]-A[k])*e;
+  }
+  particleGeo.attributes.position.needsUpdate = true;
+}
+
+/* ───────── drag-to-rotate (works anywhere on the page that isn't an interactive control) ───────── */
+let dragX = 0, dragY = 0, isDown=false, downX=0, downY=0;
+let dragVX = 0, dragVY = 0;
+function isInteractive(t){
+  while(t && t !== document.body){
+    if(t.matches && t.matches('a,button,input,textarea,select,video,[data-interactive],.role-card,.pcard,.stack-card,.contact-link,.tech span,nav,footer')) return true;
+    t = t.parentNode;
+  }
+  return false;
+}
+window.addEventListener('pointerdown', e=>{
+  if(isInteractive(e.target)) return;
+  isDown=true; downX=e.clientX; downY=e.clientY;
+});
+window.addEventListener('pointermove', e=>{
+  if(!isDown) return;
+  dragVX = (e.clientX-downX)*0.005;
+  dragVY = (e.clientY-downY)*0.005;
+  dragX += dragVX; dragY += dragVY;
+  downX = e.clientX; downY = e.clientY;
+});
+window.addEventListener('pointerup', ()=>{ isDown=false; });
+
+/* ───────── main loop ───────── */
+const clock = new THREE.Clock();
+function tick(){
+  const t = clock.getElapsedTime();
+
+  const prog = getSceneProgress();             // 0..5.999
+  const i = Math.max(0, Math.min(4, Math.floor(prog)));
+  const f = prog - i;
+  const ef = f<0.5 ? 2*f*f : 1 - Math.pow(-2*f+2,2)/2;
+
+  // camera
+  lerpV3(camTarget, camKeys[i].pos, camKeys[Math.min(5,i+1)].pos, ef);
+  lerpV3(lookAtTarget, camKeys[i].look, camKeys[Math.min(5,i+1)].look, ef);
+  // gentle parallax based on cursor
+  camera.position.x = camTarget.x + mouseX*0.6;
+  camera.position.y = camTarget.y + mouseY*0.4;
+  camera.position.z = camTarget.z;
+  camera.lookAt(lookAtTarget);
+
+  // morph particles
+  applyMorph(prog);
+
+  // stage-specific visibilities
+  // hero: ico visible (prog 0->1 fades out)
+  const heroVis = 1 - Math.min(1, Math.max(0, prog - 0.0));
+  icoWire.material.opacity = 1.0 * heroVis;
+  icoCore.material.opacity = 0.05 * heroVis;
+  icoWire.rotation.x = t*0.05;  icoWire.rotation.y = t*0.07;
+
+  // about: graph lines & labels visible during stage [0.6..1.7]
+  const graphVis = clamp01(1 - Math.abs(prog - 1.1)/0.8);
+  graphLines.material.opacity = graphVis*0.42;
+  // depth-fade globe labels: front/side/back tiers
+  const graphCenter = new THREE.Vector3();
+  graphLabels.getWorldPosition(graphCenter);
+  const graphCamDir = camera.getWorldDirection(new THREE.Vector3());
+  graphLabels.children.forEach(s=>{
+    const wp = new THREE.Vector3();
+    s.getWorldPosition(wp);
+    const facing = wp.clone().sub(graphCenter).normalize().dot(graphCamDir);
+    let alpha;
+    if(facing < -0.3)      alpha = 1.0;
+    else if(facing < 0.25) alpha = 0.5;
+    else                   alpha = 0.15;
+    s.material.opacity = graphVis * alpha;
+    s.scale.set(2.0, 0.5, 1);
+  });
+
+  // experience: spine nodes visible 1.8..2.9
+  const spineVis = clamp01(1 - Math.abs(prog - 2.4)/0.55);
+  spineSprites.forEach((s,idx)=>{
+    // ignite per role node based on local progress
+    const local = clamp01((prog - 2.0 - idx*0.25)*4);
+    s.material.opacity = spineVis * (0.6 + 0.4*local);
+    s.scale.setScalar(0.7 + 0.5*local);
+  });
+
+  // skills: sphere labels visible 2.8..4.0 — depth-fade back-facing labels
+  const sphereVis = clamp01(1 - Math.abs(prog - 3.4)/0.8);
+  const camDir = camera.getWorldDirection(new THREE.Vector3());
+  const sphereCenter = new THREE.Vector3();
+  skillSphere.getWorldPosition(sphereCenter);
+  skillSprites.forEach(s=>{
+    const wp = new THREE.Vector3();
+    s.getWorldPosition(wp);
+    // facing < 0 = front (toward camera), > 0 = back
+    const facing = wp.clone().sub(sphereCenter).normalize().dot(camDir);
+    let alpha;
+    if(facing < -0.4)      alpha = 1.0;       // clearly front
+    else if(facing < 0.2)  alpha = 0.5;       // side
+    else                   alpha = 0.15;      // back
+    s.material.opacity = sphereVis * alpha;
+    // uniform scale — no big/small inconsistency
+    s.scale.set(2.0, 0.5, 1);
+  });
+
+  // pipeline: 3D doc/answer hidden — pipeline now lives as SVG in the project section
+  docSprite.material.opacity = 0;
+  ansSprite.material.opacity = 0;
+
+  // contact: glyph ring visible 4.9..6
+  const glyphVis = clamp01((prog - 4.8)/0.8);
+  glyphRing.material.opacity = glyphVis*0.6;
+  glyphRing.rotation.x = t*0.4; glyphRing.rotation.y = t*0.3;
+
+  // rotation of the whole particle cloud based on stage
+  // stage 1 (graph) and stage 3 (sphere) — auto rotate + drag
+  let baseRotY = 0;
+  if(prog>0.5 && prog<2)  baseRotY = t*0.15;
+  if(prog>2.8 && prog<4.0) baseRotY = t*0.1;
+  particles.rotation.y = baseRotY + dragX;
+  particles.rotation.x = dragY*0.6;
+  graphLines.rotation.copy(particles.rotation);
+  graphLabels.rotation.copy(particles.rotation);
+  skillSphere.rotation.copy(particles.rotation);
+
+  // dampen drag
+  dragVX *= 0.92; dragVY *= 0.92;
+
+  // starfield gentle parallax
+  stars.rotation.y = t*0.005;
+  stars.rotation.x = t*0.003;
+
+  // shader uniforms
+  particleMat.uniforms.uTime.value = t;
+  particleMat.uniforms.uPulse.value = 0.5 + 0.5*Math.sin(t*1.5);
+  if(composer) composer.grainPass.uniforms.uTime.value = t;
+
+  // hard-zero all label sprites when stack section is on screen
+  if(window.__inStack){
+    skillSprites.forEach(s=> s.material.opacity = 0);
+    graphLabels.children.forEach(s=> s.material.opacity = 0);
+    spineSprites.forEach(s=> s.material.opacity = 0);
+    graphLines.material.opacity = 0;
+    icoWire.material.opacity = 0;
+    icoCore.material.opacity = 0;
+    glyphRing.material.opacity = 0;
+    docSprite.material.opacity = 0;
+    ansSprite.material.opacity = 0;
+  }
+
+  if(composer) composer.render(); else renderer.render(scene, camera);
+  requestAnimationFrame(tick);
+}
+function clamp01(v){ return Math.max(0, Math.min(1, v)); }
+
+/* ───────── mouse parallax ───────── */
+let mouseX = 0, mouseY = 0;
+window.addEventListener('pointermove', e=>{
+  mouseX = (e.clientX/innerWidth - 0.5)*1.2;
+  mouseY = -(e.clientY/innerHeight - 0.5)*0.6;
+});
+
+/* ───────── start ───────── */
+tick();
+
+// hide loader after 2.6s
+setTimeout(()=>{
+  document.getElementById('loader').classList.add('hidden');
+  document.body.classList.add('ready');
+  // intro title letters
+  gsap.to('h1.title .ch', { y:0, duration:1.1, ease:'expo.out', stagger:0.04 });
+  gsap.from('.video-card', { y:60, opacity:0, duration:1.3, ease:'expo.out', delay:0.2 });
+  gsap.from('.eyebrow, .hero-role', { opacity:0, x:-20, duration:.9, ease:'power3.out', delay:0.2 });
+  gsap.from('.subtitle', { opacity:0, y:20, duration:1, ease:'power3.out', delay:0.5 });
+  gsap.from('.scroll-cue', { opacity:0, duration:1.2, delay:1.2 });
+}, 2400);
+
+/* ═════════════════════════════════════════════════════════════
+   DOM SIDE — text reveals, cursor, counters, tilt, magnetic
+═════════════════════════════════════════════════════════════ */
+
+/* split title into chars */
+document.querySelectorAll('h1.title .word').forEach(w=>{
+  const text = w.textContent;
+  w.innerHTML = '';
+  [...text].forEach(c=>{
+    const span = document.createElement('span');
+    span.className = 'ch';
+    span.textContent = c === ' ' ? '\u00A0' : c;
+    w.appendChild(span);
+  });
+  w.appendChild(document.createTextNode(' '));
+});
+
+/* reveal observer */
+const io = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('in');
+      io.unobserve(en.target);
+    }
+  });
+}, { threshold: 0.05 });
+document.querySelectorAll('.reveal').forEach(el=> io.observe(el));
+// safety net — anything still hidden 6s after load gets revealed
+setTimeout(()=> document.querySelectorAll('.reveal:not(.in)').forEach(el=> el.classList.add('in')), 1500);
+
+/* hero tech ticker */
+(()=>{
+  const track = document.getElementById('tickerTrack');
+  if(!track) return;
+  const items = [
+    'Python','Django','DRF','FastAPI','Pydantic','SQLAlchemy','RAG','LangChain','FAISS','Embeddings',
+    'Vector Search','OpenAI API','AWS Lambda','SQS','S3','CloudWatch','MySQL','PostgreSQL','DocumentDB',
+    'Redis','Snowflake','Docker','Kubernetes','Jenkins','Terraform','GitHub','GitLab','Airflow','Spark SQL','Kafka','PySpark','ETL'
+  ];
+  // duplicate for seamless loop
+  const html = [...items, ...items].map(t => `<span class="pill">${t}</span>`).join('');
+  track.innerHTML = html;
+})();
+
+/* role cards */
+document.querySelectorAll('.role-card').forEach((card, i)=>{
+  gsap.to(card, {
+    scrollTrigger:{ trigger: card, start:'top 80%' },
+    opacity:1, y:0, duration:1.1, ease:'expo.out', delay: 0.05
+  });
+  // ignite corresponding node when card scrolls into view
+  ScrollTrigger.create({
+    trigger: card, start:'top 65%',
+    onEnter:()=>{
+      const node = document.querySelector(`[data-node="${i}"]`);
+      if(node) node.classList.add('lit');
+    }
+  });
+});
+
+/* number counters */
+document.querySelectorAll('[data-count]').forEach(el=>{
+  ScrollTrigger.create({
+    trigger: el, start:'top 80%',
+    onEnter: ()=>{
+      const target = +el.dataset.count;
+      const suffix = el.dataset.suffix || '';
+      const obj = { v:0 };
+      gsap.to(obj, { v: target, duration: 1.4, ease:'power2.out',
+        onUpdate:()=>{ el.textContent = Math.round(obj.v) + suffix; }
+      });
+    }
+  });
+});
+
+/* typewriter bio */
+const BIO_1 = "9+ years architecting Python backends. Currently building AskResearchGPT — an internal GenAI research assistant — at Morgan Stanley.";
+const BIO_2 = "I work where Python, LLMs, and cloud meet. The interesting problems live at the edges: how documents become embeddings, how queries become answers, how systems stay calm under load.";
+
+function typewrite(el, text, speed=18){
+  let i=0;
+  function step(){
+    if(i<=text.length){
+      el.textContent = text.slice(0,i);
+      i++; setTimeout(step, speed);
+    }
+  }
+  step();
+}
+ScrollTrigger.create({
+  trigger:'#bio-1', start:'top 75%', once:true,
+  onEnter:()=>{
+    typewrite(document.getElementById('bio-1'), BIO_1, 14);
+    setTimeout(()=> typewrite(document.getElementById('bio-2'), BIO_2, 10), 1800);
+  }
+});
+
+/* magnetic & tilt */
+const cur = document.getElementById('cursor');
+const ring= document.getElementById('cursor-ring');
+let cx=0, cy=0, rx=0, ry=0, idleT, mouseInside=true;
+window.addEventListener('pointermove', e=>{
+  cx = e.clientX; cy = e.clientY;
+  mouseInside = true;
+  cur.style.opacity = 1; ring.style.opacity = 1;
+  clearTimeout(idleT);
+  idleT = setTimeout(()=>{ cur.style.opacity = 0; ring.style.opacity = 0; }, 2000);
+});
+document.addEventListener('mouseleave', ()=>{
+  mouseInside = false;
+  cur.style.opacity = 0; ring.style.opacity = 0;
+});
+document.addEventListener('mouseenter', ()=>{
+  mouseInside = true;
+  cur.style.opacity = 1; ring.style.opacity = 1;
+});
+function cursorLoop(){
+  cur.style.transform = `translate(${cx}px, ${cy}px) translate(-50%,-50%)`;
+  rx += (cx-rx)*0.18; ry += (cy-ry)*0.18;
+  ring.style.transform = `translate(${rx}px, ${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(cursorLoop);
+}
+cursorLoop();
+
+document.querySelectorAll('a, button, [data-magnetic], .tech span, .pcard, .role-card').forEach(el=>{
+  el.addEventListener('pointerenter', ()=> ring.classList.add('hover'));
+  el.addEventListener('pointerleave', ()=> ring.classList.remove('hover'));
+});
+
+/* magnetic effect */
+document.querySelectorAll('[data-magnetic]').forEach(el=>{
+  el.addEventListener('pointermove', e=>{
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left - r.width/2;
+    const y = e.clientY - r.top  - r.height/2;
+    gsap.to(el, { x: x*0.22, y: y*0.22, duration:.5, ease:'power3.out' });
+  });
+  el.addEventListener('pointerleave', ()=> gsap.to(el, { x:0, y:0, duration:.6, ease:'elastic.out(1, .5)' }));
+});
+
+/* tilt on cards */
+document.querySelectorAll('[data-tilt]').forEach(card=>{
+  card.style.transformStyle='preserve-3d';
+  card.addEventListener('pointermove', e=>{
+    const r = card.getBoundingClientRect();
+    const x = (e.clientX - r.left)/r.width - 0.5;
+    const y = (e.clientY - r.top)/r.height - 0.5;
+    gsap.to(card, { rotateY: x*8, rotateX: -y*8, duration:.5, ease:'power2.out', transformPerspective: 900 });
+  });
+  card.addEventListener('pointerleave', ()=>{
+    gsap.to(card, { rotateX:0, rotateY:0, duration:.7, ease:'elastic.out(1,.5)' });
+  });
+});
+
+/* video slot — wire custom chrome (play button, progress bar) */
+(()=>{
+  const v = document.getElementById('introVideo');
+  const card = document.getElementById('videoCard');
+  const playBig = document.getElementById('playBtn');
+  const chromePlay = document.getElementById('vidchromePlay');
+  const bar = document.getElementById('vidchromeBar');
+  const prog = document.getElementById('vidchromeProgress');
+  const timeEl = document.getElementById('vidchromeTime');
+  if(!v || !card) return;
+
+  function fmt(s){ s = Math.max(0, s|0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
+  function toggle(){
+    if(!v.src){ return; }
+    if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); }
+  }
+  playBig.addEventListener('click', toggle);
+  chromePlay.addEventListener('click', toggle);
+  v.addEventListener('play',  ()=>{ card.classList.add('playing'); playBig.classList.add('hidden'); });
+  v.addEventListener('pause', ()=>{ card.classList.remove('playing'); playBig.classList.remove('hidden'); });
+  v.addEventListener('timeupdate', ()=>{
+    if(!v.duration) return;
+    prog.style.width = (v.currentTime/v.duration * 100) + '%';
+    timeEl.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+  });
+  v.addEventListener('error', ()=> card.classList.add('no-video'));
+  bar.addEventListener('click', e=>{
+    if(!v.duration) return;
+    const r = bar.getBoundingClientRect();
+    v.currentTime = ((e.clientX - r.left)/r.width) * v.duration;
+  });
+})();
+
+/* scroll cue — hard remove past >40vh, never appears again */
+const cueEl = document.getElementById('scrollCue');
+let cueKilled = false;
+function updateCue(){
+  if(!cueEl || cueKilled) return;
+  const y = (lenis && typeof lenis.scroll === 'number') ? lenis.scroll : (window.scrollY||window.pageYOffset||0);
+  if(y > window.innerHeight * 0.4){
+    cueEl.classList.add('gone');
+    cueEl.style.cssText += ';opacity:0;pointer-events:none;visibility:hidden;display:none;';
+    cueKilled = true;
+  }
+}
+window.addEventListener('scroll', updateCue, { passive:true });
+lenis.on('scroll', updateCue);
+updateCue();
+setInterval(updateCue, 400);
+
+/* anchor smooth scroll via Lenis */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click', e=>{
+    const id = a.getAttribute('href');
+    if(id.length>1){
+      const el = document.querySelector(id);
+      if(el){ e.preventDefault(); lenis.scrollTo(el, { duration: 1.4 }); }
+    }
+  });
+});
+
+/* set ScrollTrigger ticker via lenis */
+gsap.ticker.add((time)=>{ /* lenis raf already in flight */ });
+ScrollTrigger.refresh();
+
+/* ───────── stack section: kill 3D label bleed ───────── */
+window.__inStack = false;
+(()=>{
+  const stackEl = document.getElementById('stack');
+  if(!stackEl) return;
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(en=>{
+      window.__inStack = en.isIntersecting;
+      const c = renderer && renderer.domElement;
+      if(c) c.style.opacity = en.isIntersecting ? 0.35 : '';
+    });
+  }, { threshold: 0.05 });
+  io.observe(stackEl);
+})();
+
+/* word-break safety for tech pills */
+document.querySelectorAll('.tech span, .pcard, .role-card').forEach(el=>{
+  el.style.wordBreak = 'keep-all';
+  el.style.overflowWrap = 'normal';
+});
+</script>
+</body>
+</html>
