@@ -173,11 +173,17 @@
 
   /* ───────────── hero ───────────── */
   .hero-grid{
-    display:grid; grid-template-columns: minmax(520px, 1fr) minmax(460px, .86fr);
-    gap:clamp(120px, 9vw, 190px); align-items:center;
-    max-width: 1560px; margin:0 auto;
+    display:grid;
+    grid-template-columns: minmax(540px, 720px) minmax(420px, 560px);
+    gap:clamp(170px, 12vw, 260px);
+    align-items:center;
+    max-width: 1720px;
+    margin:0 auto;
   }
-  @media (max-width:980px){ .hero-grid{ grid-template-columns:1fr; gap:48px; } }
+  @media (max-width:980px){
+    .hero-grid{ grid-template-columns:1fr; gap:48px; }
+    .video-card{ left:0; justify-self:stretch; max-width:none; }
+  }
   .hero-role{
     display:flex;
     align-items:center;
@@ -266,10 +272,13 @@
   /* video card */
   .video-card{
     position:relative;
+    left:clamp(60px, 4.5vw, 110px);
     border-radius:14px;
     overflow:hidden;
     aspect-ratio: 16/9;
     width:100%;
+    max-width:560px;
+    justify-self:end;
     background:#0d0d12;
     border:1px solid rgba(255,140,66,.18);
     box-shadow:
@@ -1232,12 +1241,12 @@
   <section class="contact" id="contact">
     <div class="contact-wrap">
       <div class="eyebrow reveal" style="justify-content:center">06 — THE EXIT</div>
-      <h2 class="reveal">Let's build <span class="cyan">something.</span></h2>
+      <h2 class="reveal">Connect with <span class="cyan">me.</span></h2>
       <a class="email reveal" href="mailto:venkatasworkofficial@gmail.com" data-magnetic>venkatasworkofficial@gmail.com</a>
       <div class="phone reveal">+1 (973) 544-5393</div>
       <div class="social reveal">
-        <a href="#" data-magnetic>LinkedIn ↗</a>
-        <a href="#" data-magnetic>GitHub ↗</a>
+        <a href="https://www.linkedin.com/in/venkata-d-187b16406" target="_blank" rel="noopener noreferrer" data-magnetic>LinkedIn ↗</a>
+        <a href="https://github.com/venkata-dora" target="_blank" rel="noopener noreferrer" data-magnetic>GitHub ↗</a>
         <a href="#top" data-magnetic>Back to top ↑</a>
       </div>
       <div class="contact-footer reveal">
