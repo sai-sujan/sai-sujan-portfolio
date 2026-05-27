@@ -281,16 +281,43 @@
 
   .hero-tech-orbit{
     position:absolute;
-    right:clamp(105px, 14vw, 280px);
-    top:50%;
-    width:430px;
-    height:330px;
-    transform:translateY(-42%);
+    right:clamp(70px, 12vw, 240px);
+    top:52%;
+    width:560px;
+    height:430px;
+    transform:translateY(-50%);
     z-index:8;
     pointer-events:none;
   }
-  .hero-tech-orbit span{
+  .hero-tech-orbit .orbit-ring{
     position:absolute;
+    inset:54px 24px;
+    border:1px solid rgba(255,140,66,.18);
+    border-radius:50%;
+    transform:rotate(-13deg);
+    box-shadow:0 0 34px rgba(255,140,66,.07);
+  }
+  .hero-tech-orbit .orbit-ring.cyan{
+    inset:88px 52px;
+    border-color:rgba(0,229,255,.13);
+    transform:rotate(17deg);
+    box-shadow:0 0 34px rgba(0,229,255,.05);
+  }
+  .orbit-item{
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:0;
+    height:0;
+    animation:orbitSpin var(--d, 28s) linear infinite;
+    transform:rotate(var(--a)) translateX(var(--r));
+    transform-origin:0 0;
+  }
+  .orbit-item span{
+    position:absolute;
+    left:0;
+    top:0;
+    transform:translate(-50%, -50%) rotate(calc(-1 * var(--a)));
     font-family:var(--mono);
     font-size:11px;
     letter-spacing:.18em;
@@ -303,17 +330,21 @@
     box-shadow:0 0 22px rgba(255,140,66,.16);
     backdrop-filter:blur(6px);
     -webkit-backdrop-filter:blur(6px);
+    animation:orbitCounter var(--d, 28s) linear infinite;
   }
-  .hero-tech-orbit .cyan{
+  .orbit-item.cyan span{
     color:rgba(127,233,255,.9);
     border-color:rgba(0,229,255,.34);
     box-shadow:0 0 22px rgba(0,229,255,.13);
   }
-  .hero-tech-orbit span:nth-child(1){ left:20px; top:20px; }
-  .hero-tech-orbit span:nth-child(2){ right:0; top:56px; }
-  .hero-tech-orbit span:nth-child(3){ left:0; bottom:78px; }
-  .hero-tech-orbit span:nth-child(4){ right:20px; bottom:42px; }
-  .hero-tech-orbit span:nth-child(5){ left:160px; bottom:0; }
+  @keyframes orbitSpin{
+    from{ transform:rotate(var(--a)) translateX(var(--r)); }
+    to{ transform:rotate(calc(var(--a) + 360deg)) translateX(var(--r)); }
+  }
+  @keyframes orbitCounter{
+    from{ transform:translate(-50%, -50%) rotate(calc(-1 * var(--a))); }
+    to{ transform:translate(-50%, -50%) rotate(calc(-1 * (var(--a) + 360deg))); }
+  }
   @media (max-width:980px){
     .hero-tech-orbit{ display:none; }
   }
@@ -817,11 +848,13 @@
         </div>
       </div>
       <div class="hero-tech-orbit" aria-hidden="true">
-        <span class="cyan">Python</span>
-        <span>RAG</span>
-        <span class="cyan">FastAPI</span>
-        <span>LangChain</span>
-        <span>AWS</span>
+        <div class="orbit-ring"></div>
+        <div class="orbit-ring cyan"></div>
+        <div class="orbit-item cyan" style="--a:210deg; --r:210px; --d:30s;"><span>Python</span></div>
+        <div class="orbit-item" style="--a:332deg; --r:236px; --d:34s;"><span>RAG</span></div>
+        <div class="orbit-item cyan" style="--a:148deg; --r:205px; --d:28s;"><span>FastAPI</span></div>
+        <div class="orbit-item" style="--a:42deg; --r:230px; --d:36s;"><span>LangChain</span></div>
+        <div class="orbit-item" style="--a:88deg; --r:182px; --d:32s;"><span>AWS</span></div>
       </div>
     </div>
 
@@ -1254,7 +1287,7 @@ const HERO_GLOBE_R = mobile ? 2.35 : 3.85;
 const icoGeo = new THREE.IcosahedronGeometry(HERO_GLOBE_R, 1);
 const icoWire = new THREE.LineSegments(
   new THREE.WireframeGeometry(icoGeo),
-  new THREE.LineBasicMaterial({ color: 0xFF8C42, transparent:true, opacity:1 })
+  new THREE.LineBasicMaterial({ color: 0xffb37a, transparent:true, opacity:1 })
 );
 icoWire.position.set(HERO_GLOBE_X, HERO_GLOBE_Y, HERO_GLOBE_Z);
 scene.add(icoWire);
@@ -1264,7 +1297,7 @@ const icoHalo = new THREE.Mesh(
   new THREE.MeshBasicMaterial({
     color:0xFF8C42,
     transparent:true,
-    opacity:0.08,
+    opacity:0.045,
     blending:THREE.AdditiveBlending,
     depthWrite:false,
   })
@@ -1277,7 +1310,7 @@ const icoCore = new THREE.Mesh(
   new THREE.MeshBasicMaterial({
     color:0xFF8C42,
     transparent:true,
-    opacity:0.06,
+    opacity:0.026,
     blending:THREE.AdditiveBlending,
     depthWrite:false,
   })
@@ -1755,16 +1788,16 @@ function tick(){
   // stage-specific visibilities
   // hero: ico visible (prog 0->1 fades out)
   const heroVis = 1 - Math.min(1, Math.max(0, prog - 0.0));
-  icoWire.material.opacity = 1.0 * heroVis;
-  icoHalo.material.opacity = 0.2 * heroVis;
-  icoCore.material.opacity = 0.085 * heroVis;
+  icoWire.material.opacity = 0.74 * heroVis;
+  icoHalo.material.opacity = 0.038 * heroVis;
+  icoCore.material.opacity = 0.012 * heroVis;
   icoWire.rotation.x = t*0.05;  icoWire.rotation.y = t*0.07;
   icoHalo.rotation.copy(icoWire.rotation);
   icoCore.rotation.copy(icoWire.rotation);
   heroTechGroup.rotation.y = t*0.035;
   heroTechGroup.children.forEach((child, idx)=>{
     const isRing = child.isMesh;
-    child.material.opacity = heroVis * (isRing ? (idx === 0 ? 0.38 : 0.22) : 0.72);
+    child.material.opacity = heroVis * (isRing ? (idx === 0 ? 0.08 : 0.05) : 0);
   });
 
   // about: graph lines & labels stay out of the hero, then fade in for the constellation
@@ -1844,7 +1877,7 @@ function tick(){
   // shader uniforms
   particleMat.uniforms.uTime.value = t;
   particleMat.uniforms.uPulse.value = 0.5 + 0.5*Math.sin(t*1.5);
-  particleMat.uniforms.uAlpha.value = 0.5 + 0.5 * clamp01((prog - 0.75) / 0.35);
+  particleMat.uniforms.uAlpha.value = 0.36 + 0.64 * clamp01((prog - 0.75) / 0.35);
   if(composer) composer.grainPass.uniforms.uTime.value = t;
 
   // hard-zero all label sprites when stack section is on screen
