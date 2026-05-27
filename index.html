@@ -173,16 +173,20 @@
 
   /* ───────────── hero ───────────── */
   .hero-grid{
-    display:grid;
-    grid-template-columns: minmax(540px, 720px) minmax(420px, 560px);
-    gap:clamp(170px, 12vw, 260px);
-    align-items:center;
-    max-width: 1720px;
-    margin:0 auto;
+    display:block;
+    width:100%;
+    max-width: none;
+    margin:0;
+  }
+  .hero-copy{
+    position:relative;
+    z-index:2;
+    max-width: 620px;
+    margin-left: clamp(10px, 4.5vw, 92px);
   }
   @media (max-width:980px){
-    .hero-grid{ grid-template-columns:1fr; gap:48px; }
-    .video-card{ left:0; justify-self:stretch; max-width:none; }
+    .hero-grid{ max-width: none; }
+    .hero-copy{ max-width: 720px; }
   }
   .hero-role{
     display:flex;
@@ -225,11 +229,11 @@
 
   h1.title{
     font-family:var(--serif); font-style:italic; font-weight:400;
-    font-size: clamp(78px, 9.6vw, 168px);
+    font-size: clamp(68px, 6.8vw, 122px);
     line-height:.82; letter-spacing:0;
     color:var(--ink);
     margin-top:32px;
-    max-width: 900px;
+    max-width: 640px;
     text-wrap: balance;
   }
   h1.title .accent{
@@ -252,130 +256,28 @@
   .subtitle{
     font-family:var(--mono); font-size:13px; letter-spacing:.05em;
     color:var(--ink-dim);
-    margin-top:26px; max-width:560px;
+    margin-top:30px; max-width:540px;
     line-height:1.7;
   }
   @media (max-width:640px){
     .hero-role{ gap:12px; }
     .hero-role::before{ width:30px; }
-    .hero-role-main{ width:100%; font-size:22px; letter-spacing:.06em; }
+    .hero-role-main{ width:100%; font-size:18px; letter-spacing:.045em; }
     .hero-role-tags{ font-size:11px; letter-spacing:.16em; }
     h1.title{ font-size:clamp(66px, 18vw, 96px); }
     .hero-name{ font-size:34px; }
+    .subtitle{
+      max-width:min(310px, 100%);
+      font-size:11px;
+      line-height:1.65;
+      overflow-wrap:break-word;
+    }
   }
   .subtitle .blink{
     display:inline-block; width:8px; height:14px; background:var(--amber);
     vertical-align:-2px; margin-left:4px; animation: blink 1s steps(2) infinite;
   }
   @keyframes blink{ 50%{ opacity:0; } }
-
-  /* video card */
-  .video-card{
-    position:relative;
-    left:clamp(60px, 4.5vw, 110px);
-    border-radius:14px;
-    overflow:hidden;
-    aspect-ratio: 16/9;
-    width:100%;
-    max-width:560px;
-    justify-self:end;
-    background:#0d0d12;
-    border:1px solid rgba(255,140,66,.18);
-    box-shadow:
-      0 0 0 1px rgba(255,140,66,.08),
-      0 0 60px rgba(255,140,66,.18),
-      0 30px 80px rgba(0,0,0,.6);
-    animation: float 6s ease-in-out infinite;
-  }
-  @keyframes float{
-    0%,100%{ transform: translateY(0); }
-    50%{ transform: translateY(-14px); }
-  }
-  .video-card::before{
-    content:""; position:absolute; inset:0; pointer-events:none;
-    border-radius:14px;
-    background:linear-gradient(135deg, rgba(255,140,66,.15), transparent 40%, transparent 60%, rgba(0,229,255,.1));
-    mix-blend-mode:screen;
-    z-index:2;
-  }
-  /* custom video chrome */
-  .video-card video{
-    width:100%; height:100%; object-fit:cover; display:block;
-    background:#000;
-  }
-  .video-card.no-video::after{
-    content:"YOUR INTRO · 0:10"; position:absolute; inset:0; z-index:1;
-    display:flex; align-items:center; justify-content:center;
-    font-family:var(--mono); font-size:11px; letter-spacing:.4em;
-    color: var(--ink-dim);
-    background:
-      repeating-linear-gradient(45deg, rgba(255,140,66,.04) 0 10px, transparent 10px 20px),
-      #0d0d12;
-  }
-  .playbtn{
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:5;
-    width:78px; height:78px; border-radius:50%;
-    background: rgba(255,140,66,.95);
-    color:#000; border:none;
-    display:flex; align-items:center; justify-content:center;
-    cursor:none;
-    box-shadow: 0 0 0 8px rgba(255,140,66,.18), 0 0 40px rgba(255,140,66,.5);
-    transition: transform .3s ease, box-shadow .3s ease, opacity .3s ease;
-  }
-  .playbtn:hover{ transform: translate(-50%,-50%) scale(1.07); box-shadow: 0 0 0 12px rgba(255,140,66,.18), 0 0 60px rgba(255,140,66,.7); }
-  .playbtn svg{ width:24px; height:24px; margin-left:4px; }
-  .playbtn.hidden{ opacity:0; pointer-events:none; transform: translate(-50%,-50%) scale(.6); }
-  .vidchrome{
-    position:absolute; left:0; right:0; bottom:0; z-index:4;
-    padding:14px 14px 12px;
-    display:flex; align-items:center; gap:12px;
-    background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
-    opacity:0; transition: opacity .35s ease;
-    pointer-events:none;
-  }
-  .video-card.playing .vidchrome,
-  .video-card:hover .vidchrome{ opacity:1; pointer-events:auto; }
-  .vidchrome-play{
-    width:34px; height:34px; border-radius:50%;
-    background: var(--amber); color:#000; border:none;
-    display:flex; align-items:center; justify-content:center;
-    cursor:none; flex-shrink:0;
-    transition: transform .25s;
-  }
-  .vidchrome-play:hover{ transform: scale(1.08); }
-  .vidchrome-play svg{ width:12px; height:12px; }
-  .vidchrome-play .icn-pause, .video-card.playing .vidchrome-play .icn-play{ display:none; }
-  .video-card.playing .vidchrome-play .icn-pause{ display:block; }
-  .vidchrome-bar{
-    flex:1; height:2px; background: rgba(255,255,255,.18); position:relative; cursor:none;
-    border-radius:2px; overflow:hidden;
-  }
-  .vidchrome-bar > span{
-    position:absolute; left:0; top:0; bottom:0; width:0%;
-    background: var(--amber);
-    box-shadow: 0 0 8px var(--amber);
-  }
-  .vidchrome-time{
-    font-family:var(--mono); font-size:10px; letter-spacing:.15em;
-    color: var(--ink); white-space:nowrap;
-  }
-  .video-card .label{
-    position:absolute; top:16px; left:16px; z-index:3;
-    font-family:var(--mono); font-size:10px; letter-spacing:.3em;
-    color:var(--amber); text-transform:uppercase;
-    display:flex; align-items:center; gap:8px;
-  }
-  .video-card .label::before{
-    content:""; width:6px; height:6px; border-radius:50%;
-    background:var(--amber); box-shadow:0 0 10px var(--amber);
-    animation:blink 1.6s infinite;
-  }
-  .video-card .meta{
-    position:absolute; bottom:16px; left:16px; right:16px; z-index:3;
-    font-family:var(--mono); font-size:10px; letter-spacing:.2em;
-    color: rgba(243,239,232,.6); text-transform:uppercase;
-    display:flex; justify-content:space-between;
-  }
 
   .scroll-cue{
     position:fixed; bottom:30px; left:50%; transform:translateX(-50%);
@@ -645,21 +547,16 @@
 
   /* ===== HERO TECH TICKER ===== */
   .tech-ticker{
-    margin-top: 28px;
-    position: relative;
-    overflow: hidden;
-    max-width: 600px;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
-            mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    display:none;
   }
   .tech-ticker .track{
     display: flex; gap: 10px; width: max-content;
     animation: tickerSlide 55s linear infinite;
   }
   .tech-ticker .pill{
-    font-family: var(--mono); font-size: 12px; letter-spacing:.04em;
+    font-family: var(--mono); font-size: 11px; letter-spacing:.04em;
     color: var(--amber);
-    padding: 6px 14px;
+    padding: 6px 13px;
     border:1px solid rgba(255,140,66,.35);
     border-radius: 999px;
     white-space: nowrap;
@@ -817,7 +714,6 @@
   /* reduced motion */
   @media (prefers-reduced-motion: reduce){
     *{ animation: none !important; transition: none !important; }
-    .video-card{ animation:none; }
   }
 </style>
 </head>
@@ -863,7 +759,7 @@
   <!-- ═══ SECTION 1 · HERO ═══ -->
   <section class="hero" id="hero">
     <div class="hero-grid">
-      <div>
+      <div class="hero-copy">
         <div class="hero-role">
           <span class="hero-role-main">Senior Python Developer</span>
           <span class="hero-role-tags"><span>GenAI</span><span>RAG</span><span>Cloud Backends</span></span>
@@ -882,22 +778,6 @@
         </div>
       </div>
 
-      <div class="video-card" id="videoCard" data-magnetic>
-        <span class="label">Intro · 0:10</span>
-        <button class="playbtn" id="playBtn" aria-label="Play intro video">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l16 8-16 8V4z"/></svg>
-        </button>
-        <div class="vidchrome">
-          <button class="vidchrome-play" id="vidchromePlay" aria-label="Toggle play">
-            <svg class="icn-play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4l16 8-16 8V4z"/></svg>
-            <svg class="icn-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h5v16H6zM13 4h5v16h-5z"/></svg>
-          </button>
-          <div class="vidchrome-bar" id="vidchromeBar"><span id="vidchromeProgress"></span></div>
-          <div class="vidchrome-time" id="vidchromeTime">0:00 / 0:10</div>
-        </div>
-        <video id="introVideo" src="intro.mp4" playsinline preload="metadata"></video>
-        <span class="meta"><span>VENKATA DORA / 2026</span><span>REC ●</span></span>
-      </div>
     </div>
 
     <div class="scroll-cue" id="scrollCue">
@@ -1321,16 +1201,21 @@ const stars = new THREE.Points(starGeo, new THREE.PointsMaterial({
 scene.add(stars);
 
 /* ───────── icosahedron wireframe (hero hero) ───────── */
-const icoGeo = new THREE.IcosahedronGeometry(4.4, 1);
+const HERO_GLOBE_X = mobile ? 10.6 : 11.2;
+const HERO_GLOBE_Y = mobile ? -0.45 : -0.08;
+const HERO_GLOBE_Z = mobile ? -5.2 : -5.6;
+const HERO_GLOBE_R = mobile ? 2.35 : 2.85;
+
+const icoGeo = new THREE.IcosahedronGeometry(HERO_GLOBE_R, 1);
 const icoWire = new THREE.LineSegments(
   new THREE.WireframeGeometry(icoGeo),
   new THREE.LineBasicMaterial({ color: 0xFF8C42, transparent:true, opacity:1 })
 );
-icoWire.position.set(0, 0, -2);
+icoWire.position.set(HERO_GLOBE_X, HERO_GLOBE_Y, HERO_GLOBE_Z);
 scene.add(icoWire);
 
 const icoCore = new THREE.Mesh(
-  new THREE.IcosahedronGeometry(4.2, 1),
+  new THREE.IcosahedronGeometry(HERO_GLOBE_R * 0.95, 1),
   new THREE.MeshBasicMaterial({ color:0xFF8C42, transparent:true, opacity:0.04 })
 );
 icoCore.position.copy(icoWire.position);
@@ -1352,13 +1237,15 @@ const stages = {
 // stage 0 — on the icosahedron surface
 {
   const tmp = new THREE.Vector3();
-  const sample = new THREE.IcosahedronGeometry(4.0, 2);
+  const sample = new THREE.IcosahedronGeometry(HERO_GLOBE_R * 0.9, 2);
   const posAttr = sample.attributes.position;
   for(let i=0;i<N;i++){
     const idx = (Math.random()*posAttr.count)|0;
     tmp.fromBufferAttribute(posAttr, idx);
-    tmp.multiplyScalar(0.95 + Math.random()*0.3);
-    stages.ico[i*3+0]=tmp.x; stages.ico[i*3+1]=tmp.y; stages.ico[i*3+2]=tmp.z;
+    tmp.multiplyScalar(1.05 + Math.random()*0.18);
+    stages.ico[i*3+0]=tmp.x + HERO_GLOBE_X;
+    stages.ico[i*3+1]=tmp.y + HERO_GLOBE_Y;
+    stages.ico[i*3+2]=tmp.z + HERO_GLOBE_Z;
   }
   sample.dispose();
 }
@@ -1468,6 +1355,7 @@ const particleMat = new THREE.ShaderMaterial({
   uniforms:{
     uTime:{ value:0 },
     uPulse:{ value:0 },
+    uAlpha:{ value:1 },
   },
   vertexShader:`
     attribute float size;
@@ -1483,12 +1371,13 @@ const particleMat = new THREE.ShaderMaterial({
   fragmentShader:`
     varying vec3 vCol;
     uniform float uPulse;
+    uniform float uAlpha;
     void main(){
       vec2 c = gl_PointCoord - 0.5;
       float d = length(c);
       float a = smoothstep(0.5, 0.0, d);
       a *= a;
-      gl_FragColor = vec4(vCol * (1.18 + uPulse*0.72), min(1.0, a * 1.16));
+      gl_FragColor = vec4(vCol * (1.18 + uPulse*0.72), min(1.0, a * 1.16) * uAlpha);
     }
   `,
   vertexColors:true,
@@ -1690,7 +1579,7 @@ function getSceneProgress(){
 
 /* ───────── camera path keyed by stage ───────── */
 const camKeys = [
-  { pos:new THREE.Vector3( 0,  0, 22), look:new THREE.Vector3(3.1, 0, 0) }, // 0 hero  — icosahedron between intro and video
+  { pos:new THREE.Vector3( 0,  0, 22), look:new THREE.Vector3(mobile ? 4.5 : 6.2, -0.08, -2.4) }, // 0 hero — globe lives in the open space to the right
   { pos:new THREE.Vector3( 4,  2, 14), look:new THREE.Vector3(-6.2, 0, 0) }, // 1 about — constellation pushed farther right
   { pos:new THREE.Vector3(10, -2, 16), look:new THREE.Vector3(0,0,0) }, // 2 exp (spine to side)
   { pos:new THREE.Vector3( 0,  0, 16), look:new THREE.Vector3(-4.5, 0, 0) }, // 3 skills — sphere on RIGHT half
@@ -1726,7 +1615,7 @@ let dragX = 0, dragY = 0, isDown=false, downX=0, downY=0;
 let dragVX = 0, dragVY = 0;
 function isInteractive(t){
   while(t && t !== document.body){
-    if(t.matches && t.matches('a,button,input,textarea,select,video,[data-interactive],.role-card,.pcard,.stack-card,.contact-link,.tech span,nav,footer')) return true;
+    if(t.matches && t.matches('a,button,input,textarea,select,[data-interactive],.role-card,.pcard,.stack-card,.contact-link,.tech span,nav,footer')) return true;
     t = t.parentNode;
   }
   return false;
@@ -1769,12 +1658,12 @@ function tick(){
   // stage-specific visibilities
   // hero: ico visible (prog 0->1 fades out)
   const heroVis = 1 - Math.min(1, Math.max(0, prog - 0.0));
-  icoWire.material.opacity = 1.0 * heroVis;
-  icoCore.material.opacity = 0.05 * heroVis;
+  icoWire.material.opacity = 0.48 * heroVis;
+  icoCore.material.opacity = 0.018 * heroVis;
   icoWire.rotation.x = t*0.05;  icoWire.rotation.y = t*0.07;
 
-  // about: graph lines & labels visible during stage [0.6..1.7]
-  const graphVis = clamp01(1 - Math.abs(prog - 1.1)/0.8);
+  // about: graph lines & labels stay out of the hero, then fade in for the constellation
+  const graphVis = clamp01((prog - 1.03)/0.24) * clamp01(1 - Math.abs(prog - 1.2)/0.7);
   graphLines.material.opacity = graphVis*0.42;
   // depth-fade globe labels: front/side/back tiers
   const graphCenter = new THREE.Vector3();
@@ -1850,6 +1739,7 @@ function tick(){
   // shader uniforms
   particleMat.uniforms.uTime.value = t;
   particleMat.uniforms.uPulse.value = 0.5 + 0.5*Math.sin(t*1.5);
+  particleMat.uniforms.uAlpha.value = 0.22 + 0.78 * clamp01((prog - 0.75) / 0.35);
   if(composer) composer.grainPass.uniforms.uTime.value = t;
 
   // hard-zero all label sprites when stack section is on screen
@@ -1886,7 +1776,6 @@ setTimeout(()=>{
   document.body.classList.add('ready');
   // intro title letters
   gsap.to('h1.title .ch', { y:0, duration:1.1, ease:'expo.out', stagger:0.04 });
-  gsap.from('.video-card', { y:60, opacity:0, duration:1.3, ease:'expo.out', delay:0.2 });
   gsap.from('.eyebrow, .hero-role', { opacity:0, x:-20, duration:.9, ease:'power3.out', delay:0.2 });
   gsap.from('.subtitle', { opacity:0, y:20, duration:1, ease:'power3.out', delay:0.5 });
   gsap.from('.scroll-cue', { opacity:0, duration:1.2, delay:1.2 });
@@ -2045,39 +1934,6 @@ document.querySelectorAll('[data-tilt]').forEach(card=>{
     gsap.to(card, { rotateX:0, rotateY:0, duration:.7, ease:'elastic.out(1,.5)' });
   });
 });
-
-/* video slot — wire custom chrome (play button, progress bar) */
-(()=>{
-  const v = document.getElementById('introVideo');
-  const card = document.getElementById('videoCard');
-  const playBig = document.getElementById('playBtn');
-  const chromePlay = document.getElementById('vidchromePlay');
-  const bar = document.getElementById('vidchromeBar');
-  const prog = document.getElementById('vidchromeProgress');
-  const timeEl = document.getElementById('vidchromeTime');
-  if(!v || !card) return;
-
-  function fmt(s){ s = Math.max(0, s|0); return Math.floor(s/60) + ':' + String(s%60).padStart(2,'0'); }
-  function toggle(){
-    if(!v.src){ return; }
-    if(v.paused){ v.play().catch(()=>{}); } else { v.pause(); }
-  }
-  playBig.addEventListener('click', toggle);
-  chromePlay.addEventListener('click', toggle);
-  v.addEventListener('play',  ()=>{ card.classList.add('playing'); playBig.classList.add('hidden'); });
-  v.addEventListener('pause', ()=>{ card.classList.remove('playing'); playBig.classList.remove('hidden'); });
-  v.addEventListener('timeupdate', ()=>{
-    if(!v.duration) return;
-    prog.style.width = (v.currentTime/v.duration * 100) + '%';
-    timeEl.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
-  });
-  v.addEventListener('error', ()=> card.classList.add('no-video'));
-  bar.addEventListener('click', e=>{
-    if(!v.duration) return;
-    const r = bar.getBoundingClientRect();
-    v.currentTime = ((e.clientX - r.left)/r.width) * v.duration;
-  });
-})();
 
 /* scroll cue — hard remove past >40vh, never appears again */
 const cueEl = document.getElementById('scrollCue');
